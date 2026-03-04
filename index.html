@@ -1,0 +1,3341 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+    <title>SPCR | Solar Panel Cleaning Robot</title>
+    
+    <link rel="stylesheet" href="https://use.fontawesome.com/releases/v6.0.0-beta3/css/all.css">
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Cairo', sans-serif;
+        }
+
+        body {
+            background: #030014;
+            color: #fff;
+            min-height: 100vh;
+            overflow-x: hidden;
+            scroll-behavior: smooth;
+        }
+
+        /* خلفية ديناميكية بألواح شمسية */
+        .background {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -2;
+            background: 
+                linear-gradient(135deg, rgba(0,255,255,0.1) 0%, rgba(138,43,226,0.1) 100%),
+                url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800"><defs><pattern id="solar" x="0" y="0" width="100" height="100" patternUnits="userSpaceOnUse"><rect x="10" y="10" width="80" height="80" fill="none" stroke="%2300ffff" stroke-width="2" opacity="0.3"/><circle cx="50" cy="50" r="30" fill="none" stroke="%238a2be2" stroke-width="1.5" opacity="0.2"/></pattern></defs><rect width="1200" height="800" fill="%23030014"/><rect width="1200" height="800" fill="url(%23solar)"/></svg>');
+            background-attachment: fixed;
+            animation: bgShift 20s infinite;
+        }
+
+        @keyframes bgShift {
+            0%, 100% { background-position: 0 0; filter: hue-rotate(0deg); }
+            50% { background-position: 20px 20px; filter: hue-rotate(10deg); }
+        }
+
+        /* شاشة الدخول الفاخرة */
+        .login-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #000000 0%, #1a0033 25%, #2d0052 50%, #1a0033 75%, #000000 100%);
+            z-index: 10000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            backdrop-filter: blur(10px);
+            overflow: hidden;
+        }
+
+        .login-screen::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at 20% 50%, rgba(0,255,255,0.15) 0%, transparent 50%),
+                        radial-gradient(circle at 80% 80%, rgba(138,43,226,0.15) 0%, transparent 50%);
+            animation: bgFlow 8s ease-in-out infinite;
+        }
+
+        @keyframes bgFlow {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+
+        .login-card {
+            position: relative;
+            z-index: 1;
+            background: rgba(10, 5, 25, 0.95);
+            border: 3px solid rgba(0, 255, 255, 0.5);
+            border-radius: 60px;
+            padding: 4rem 3rem;
+            text-align: center;
+            max-width: 550px;
+            width: 90%;
+            box-shadow: 0 0 100px rgba(0, 255, 255, 0.4), 
+                        0 0 200px rgba(138, 43, 226, 0.25),
+                        inset 0 0 40px rgba(0, 255, 255, 0.1);
+            animation: floatCard 6s ease-in-out infinite, glowPulse 3s ease-in-out infinite;
+            backdrop-filter: blur(20px);
+        }
+
+        @keyframes floatCard {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-20px); }
+        }
+
+        @keyframes glowPulse {
+            0%, 100% { box-shadow: 0 0 100px rgba(0, 255, 255, 0.4), 0 0 200px rgba(138, 43, 226, 0.25), inset 0 0 40px rgba(0, 255, 255, 0.1); }
+            50% { box-shadow: 0 0 120px rgba(0, 255, 255, 0.6), 0 0 250px rgba(138, 43, 226, 0.4), inset 0 0 60px rgba(0, 255, 255, 0.15); }
+        }
+
+        .login-logo {
+            margin-bottom: 1.5rem;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            animation: logoFloat 3s ease-in-out infinite;
+        }
+
+        @keyframes logoFloat {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-15px); }
+        }
+
+        @keyframes logoGlow {
+            0%, 100% { filter: drop-shadow(0 0 10px #00ffff) drop-shadow(0 0 20px #8a2be2); }
+            50% { filter: drop-shadow(0 0 20px #00ffff) drop-shadow(0 0 40px #8a2be2); }
+        }
+
+        .login-subtitle {
+            color: #00ffff;
+            font-size: 1.4rem;
+            margin-bottom: 0.5rem;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+
+        .login-tagline {
+            color: #888;
+            font-size: 0.95rem;
+            margin-bottom: 2.5rem;
+            letter-spacing: 2px;
+        }
+
+        .login-form-group {
+            margin-bottom: 1.5rem;
+            position: relative;
+        }
+
+        .login-input, .password-input {
+            width: 100%;
+            padding: 1.3rem 1.5rem;
+            margin: 0.5rem 0;
+            background: rgba(255, 255, 255, 0.05);
+            border: 2px solid rgba(0, 255, 255, 0.25);
+            border-radius: 35px;
+            color: white;
+            font-size: 1rem;
+            transition: all 0.4s ease;
+            position: relative;
+            z-index: 1;
+        }
+
+        .login-input::placeholder, .password-input::placeholder {
+            color: rgba(255, 255, 255, 0.4);
+        }
+
+        .login-input:focus, .password-input:focus {
+            outline: none;
+            border-color: #00ffff;
+            box-shadow: 0 0 40px rgba(0, 255, 255, 0.5), 
+                        inset 0 0 20px rgba(0, 255, 255, 0.1);
+            background: rgba(0, 255, 255, 0.08);
+            transform: translateY(-2px);
+        }
+
+        .login-btn {
+            width: 100%;
+            padding: 1.3rem;
+            background: linear-gradient(135deg, #00ffff, #8a2be2, #ff1493);
+            border: none;
+            border-radius: 35px;
+            color: white;
+            font-weight: 800;
+            font-size: 1.15rem;
+            cursor: pointer;
+            margin: 2rem 0 1.5rem;
+            transition: all 0.3s ease;
+            box-shadow: 0 0 40px rgba(0, 255, 255, 0.4);
+            position: relative;
+            overflow: hidden;
+            letter-spacing: 1px;
+        }
+
+        .login-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+            transition: 0.5s;
+        }
+
+        .login-btn:hover::before {
+            left: 100%;
+        }
+
+        .login-btn:hover {
+            transform: translateY(-3px) scale(1.02);
+            box-shadow: 0 0 70px rgba(0, 255, 255, 0.7),
+                        0 0 30px rgba(138, 43, 226, 0.6),
+                        inset 0 0 20px rgba(0, 255, 255, 0.2);
+        }
+
+        .login-btn:active {
+            transform: translateY(-1px) scale(0.98);
+        }
+
+        .login-note {
+            color: #666;
+            font-size: 0.85rem;
+            margin-top: 1rem;
+            letter-spacing: 0.5px;
+        }
+
+        /* اختيار نوع المستخدم */
+        .user-type-selector {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.2rem;
+            margin: 1.5rem 0 2rem;
+        }
+
+        .user-type-btn {
+            padding: 1.5rem 1rem;
+            background: rgba(0, 255, 255, 0.08);
+            border: 2px solid rgba(0, 255, 255, 0.3);
+            border-radius: 25px;
+            color: #00ffff;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+            font-weight: 700;
+            font-size: 0.95rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 0.6rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .user-type-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(0,255,255,0.2), transparent);
+            transition: left 0.5s;
+        }
+
+        .user-type-btn:hover {
+            border-color: #00ffff;
+            background: rgba(0, 255, 255, 0.15);
+            transform: translateY(-3px);
+            box-shadow: 0 5px 20px rgba(0, 255, 255, 0.2);
+        }
+
+        .user-type-btn:hover::before {
+            left: 100%;
+        }
+
+        .user-type-btn.active {
+            background: linear-gradient(135deg, #00ffff, #8a2be2);
+            border-color: #00ffff;
+            color: white;
+            box-shadow: 0 0 40px rgba(0, 255, 255, 0.5), 0 0 20px rgba(138, 43, 226, 0.3);
+            transform: translateY(-3px) scale(1.02);
+        }
+
+        .user-type-btn.active i {
+            font-size: 1.8rem;
+        }
+
+        /* الشريط العلوي */
+        .top-bar {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            padding: 1rem 2rem;
+            background: rgba(3, 0, 20, 0.95);
+            border-bottom: 2px solid rgba(0, 255, 255, 0.3);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 1000;
+            backdrop-filter: blur(20px);
+        }
+
+        .logo {
+            font-size: 2rem;
+            font-weight: 900;
+            background: linear-gradient(135deg, #00ffff, #8a2be2);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: 2px;
+            animation: logoPulse 3s ease-in-out infinite;
+        }
+
+        @keyframes logoPulse {
+            0%, 100% { text-shadow: 0 0 10px rgba(0,255,255,0.3); }
+            50% { text-shadow: 0 0 30px rgba(138,43,226,0.5); }
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            background: rgba(0, 255, 255, 0.1);
+            padding: 0.5rem 1.5rem;
+            border-radius: 50px;
+            border: 1px solid rgba(0, 255, 255, 0.3);
+        }
+
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, #00ffff, #8a2be2);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            box-shadow: 0 0 20px rgba(0, 255, 255, 0.4);
+        }
+
+        /* قائمة التنقل - تُعرض كقائمة جانبية عند الفتح */
+        .nav-bar {
+            /* مخفية جانبياً باستخدام التحويل */
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 100%;
+            width: 220px;
+            background: rgba(20, 15, 40, 0.95);
+            border-right: 2px solid rgba(0, 255, 255, 0.3);
+            padding: 1.5rem 0.5rem;
+            flex-direction: column;
+            gap: 1rem;
+            z-index: 10000;
+            backdrop-filter: blur(20px);
+            overflow-y: auto;
+            transform: translateX(-100%);
+            transition: transform 0.3s ease;
+        }
+
+        .nav-bar.open {
+            transform: translateX(0);
+        }
+
+        /* زر الهامبرغر لفتح القائمة */
+        .menu-toggle {
+            font-size: 1.8rem;
+            cursor: pointer;
+            color: #00ffff;
+            margin-right: 1rem;
+            transition: transform 0.3s;
+            z-index: 10001; /* above sidebar */
+        }
+
+        .menu-toggle:hover {
+            transform: scale(1.1);
+        }
+
+        /* زر مسح الشات */
+        .ai-clear-btn {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            background: transparent;
+            border: none;
+            color: #ff6b6b;
+            font-size: 1.2rem;
+            cursor: pointer;
+            opacity: 0.7;
+            transition: opacity 0.2s;
+        }
+
+        .ai-clear-btn:hover {
+            opacity: 1;
+        }
+
+        /* استجابة للشاشات الصغيرة */
+        @media (max-width: 768px) {
+            .top-bar {
+                flex-direction: row;
+                justify-content: space-between;
+            }
+
+            .menu-toggle {
+                margin-right: 0;
+            }
+
+            .nav-bar {
+                width: 70%;
+            }
+
+            .control-dashboard {
+                flex-direction: column;
+            }
+
+            .control-panel {
+                width: 100% !important;
+            }
+
+            .control-buttons-top {
+                text-align: center;
+            }
+
+            .control-buttons-top .quick-controls {
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+
+            .team-grid {
+                grid-template-columns: 1fr !important;
+            }
+
+            .ai-chat-container {
+                min-height: 400px;
+            }
+
+            .student-input-group {
+                flex-direction: column;
+            }
+        }
+        .nav-btn {
+            padding: 0.8rem 1.2rem;
+            border-radius: 50px;
+            cursor: pointer;
+            color: #888;
+            display: flex;
+            align-items: center;
+            justify-content: flex-start;
+            gap: 0.6rem;
+            width: 100%;
+        }
+
+        .nav-btn:hover {
+            background: rgba(0, 255, 255, 0.2);
+            color: #00ffff;
+            transform: translateY(-2px);
+        }
+
+        .nav-btn.active {
+            background: linear-gradient(135deg, #00ffff, #8a2be2);
+            color: white;
+            box-shadow: 0 0 30px rgba(0, 255, 255, 0.4);
+        }
+
+        /* المحتوى الرئيسي */
+        .main-content {
+            margin-top: 80px;
+            margin-bottom: 2rem; /* was large to avoid bottom nav */
+            padding: 2rem;
+            transition: margin-left 0.3s ease;
+        }
+
+        .page {
+            display: none;
+            animation: fadeIn 0.6s ease;
+            animation-fill-mode: forwards;
+        }
+
+        .page.active-page {
+            display: block;
+            animation: fadeIn 0.6s ease;
+        }
+
+        @keyframes fadeIn {
+            from { 
+                opacity: 0; 
+                transform: translateY(10px);
+            }
+            to { 
+                opacity: 1; 
+                transform: translateY(0);
+            }
+        }
+
+        /* الصفحة الرئيسية */
+        .hero-section {
+            min-height: 70vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+        }
+
+        .hero-title {
+            font-size: clamp(4rem, 15vw, 8rem);
+            font-weight: 900;
+            background: linear-gradient(135deg, #00ffff, #8a2be2, #ff1493);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 1rem;
+            animation: titleGlow 4s infinite, titleFloat 3s ease-in-out infinite;
+            letter-spacing: 5px;
+        }
+
+        @keyframes titleFloat {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+
+        @keyframes titleGlow {
+            0%, 100% { filter: drop-shadow(0 0 20px #00ffff); }
+            50% { filter: drop-shadow(0 0 50px #8a2be2); }
+        }
+
+        .hero-sub {
+            font-size: 2rem;
+            color: #00ffff;
+            margin-bottom: 2rem;
+            font-weight: 600;
+        }
+
+        .section-title {
+            font-size: 3rem;
+            text-align: center;
+            margin-bottom: 3rem;
+            background: linear-gradient(135deg, #00ffff, #8a2be2);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: titleEntrance 0.6s ease;
+        }
+
+        @keyframes titleEntrance {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* البطاقات */
+        .project-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 2rem;
+            margin: 2rem 0;
+        }
+
+        .project-card {
+            background: rgba(20, 15, 40, 0.7);
+            backdrop-filter: blur(10px);
+            border: 2px solid rgba(0, 255, 255, 0.2);
+            border-radius: 30px;
+            padding: 2.5rem;
+            transition: 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .project-card::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(45deg, transparent, rgba(0,255,255,0.1), transparent);
+            animation: shine 6s infinite;
+        }
+
+        @keyframes shine {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+
+        .project-card:hover {
+            transform: translateY(-15px) scale(1.02);
+            border-color: #00ffff;
+            box-shadow: 0 20px 60px rgba(0, 255, 255, 0.3), 0 0 40px rgba(138, 43, 226, 0.2);
+            background: rgba(20, 15, 40, 0.85);
+        }
+
+        /* الإحصائيات */
+        .stats-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 2rem;
+            margin: 3rem 0;
+        }
+
+        .stat-box {
+            background: rgba(0, 255, 255, 0.1);
+            border: 2px solid #00ffff;
+            border-radius: 20px;
+            padding: 2rem;
+            text-align: center;
+            backdrop-filter: blur(10px);
+            transition: 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stat-box::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(0,255,255,0.2), transparent);
+            transition: left 0.5s;
+        }
+
+        .stat-box:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 15px 40px rgba(0, 255, 255, 0.3);
+            border-color: #8a2be2;
+            background: rgba(0, 255, 255, 0.15);
+        }
+
+        .stat-box:hover::before {
+            left: 100%;
+        }
+
+        .stat-number {
+            font-size: 3rem;
+            font-weight: 800;
+            color: #00ffff;
+            margin-bottom: 0.5rem;
+        }
+
+        /* فريق */
+        .team-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 1.5rem;
+            margin: 2rem 0;
+        }
+
+        .team-grid {
+            perspective: 800px; /* allow slight 3D tilt on children */
+        }
+
+        .member-card {
+            background: #0f0b1a;
+            backdrop-filter: blur(20px);
+            border: 2px solid rgba(0, 255, 255, 0.3);
+            border-radius: 30px;
+            padding: 2.5rem 1.5rem;
+            text-align: center;
+            color: #fff;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.5), 0 0 20px rgba(0,255,255,0.2);
+            transition: transform 0.3s, box-shadow 0.3s;
+            position: relative;
+            overflow: hidden;
+            transform-style: preserve-3d;
+        }
+
+        .member-card::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(45deg, transparent, rgba(0,255,255,0.08), transparent);
+            animation: cardShine 4s infinite;
+        }
+
+        @keyframes cardShine {
+            0% { transform: translateX(-100%) rotate(45deg); }
+            100% { transform: translateX(100%) rotate(45deg); }
+        }
+
+        .member-card:hover {
+            transform: translateY(-10px) rotateY(8deg) rotateX(4deg) scale(1.02);
+            border-color: #00ffff;
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.6), 0 0 50px rgba(0,255,255,0.5), 0 0 30px rgba(138,43,226,0.3);
+        }
+
+        .member-card:hover::before {
+            animation: cardShine 2s infinite;
+        }
+
+        .member-avatar {
+            width: 80px;
+            height: 80px;
+            background: #111;
+            border: 2px solid #00ffff;
+            border-radius: 50%;
+            margin: 0 auto 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.5rem;
+            font-weight: 800;
+            color: #00ffff;
+            box-shadow: 0 0 20px rgba(0,255,255,0.5);
+            transition: all 0.3s ease;
+        }
+
+        .member-card:hover .member-avatar {
+            transform: scale(1.15);
+            box-shadow: 0 0 40px rgba(0, 255, 255, 0.8);
+        }
+
+        .member-avatar::after {
+            content: '';
+            position: absolute;
+            inset: -4px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #00ffff, #8a2be2);
+            z-index: -1;
+            opacity: 0.5;
+            filter: blur(8px);
+        }
+
+        .member-name {
+            font-size: 1.3rem;
+            font-weight: 700;
+            margin-bottom: 0.8rem;
+            color: #fff;
+            text-shadow: 0 0 10px rgba(0, 255, 255, 0.3);
+            position: relative;
+            z-index: 1;
+        }
+
+        .member-role {
+            display: inline-block;
+            background: linear-gradient(135deg, rgba(0, 255, 255, 0.2), rgba(138, 43, 226, 0.2));
+            border: 1px solid rgba(0, 255, 255, 0.4);
+            border-radius: 20px;
+            padding: 0.5rem 1.2rem;
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: #00ffff;
+            margin-bottom: 0.8rem;
+            transition: all 0.3s ease;
+        }
+
+        .member-card:hover .member-role {
+            background: linear-gradient(135deg, rgba(0, 255, 255, 0.35), rgba(138, 43, 226, 0.35));
+            border-color: #00ffff;
+            box-shadow: 0 0 20px rgba(0, 255, 255, 0.3);
+        }
+
+        .member-id {
+            font-size: 0.85rem;
+            color: #888;
+            font-family: 'Courier New', monospace;
+            background: rgba(0, 0, 0, 0.3);
+            padding: 0.4rem 0.8rem;
+            border-radius: 8px;
+            display: inline-block;
+            letter-spacing: 1px;
+        }
+
+        /* شارة حالة الفريق */
+        .member-status {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            width: 12px;
+            height: 12px;
+            background: #00ff00;
+            border-radius: 50%;
+            box-shadow: 0 0 10px #00ff00;
+            animation: statusPulse 2s infinite;
+        }
+
+        @keyframes statusPulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.7; transform: scale(1.2); }
+        }
+
+        /* رقم العضو */
+        .member-number {
+            position: absolute;
+            top: 15px;
+            left: 15px;
+            font-size: 0.75rem;
+            color: rgba(138, 43, 226, 0.8);
+            font-weight: 700;
+            background: rgba(138, 43, 226, 0.15);
+            padding: 0.3rem 0.6rem;
+            border-radius: 8px;
+        }
+
+        /* لوحة التحكم */
+        .control-dashboard {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 2rem;
+        }
+
+        @media (max-width: 992px) {
+            .control-dashboard {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .control-panel {
+            background: rgba(20, 15, 40, 0.7);
+            backdrop-filter: blur(20px);
+            border: 2px solid rgba(0, 255, 255, 0.3);
+            border-radius: 30px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .ip-input {
+            width: 100%;
+            padding: 1.2rem;
+            background: rgba(0, 0, 0, 0.3);
+            border: 2px solid rgba(0, 255, 255, 0.3);
+            border-radius: 20px;
+            color: white;
+            margin: 1rem 0;
+            direction: ltr;
+        }
+
+        .status-badge {
+            padding: 1rem;
+            border-radius: 15px;
+            text-align: center;
+            margin: 1rem 0;
+            font-weight: 600;
+        }
+
+        .online {
+            background: rgba(0, 255, 0, 0.1);
+            border: 1px solid #00ff00;
+            color: #00ff00;
+        }
+
+        .offline {
+            background: rgba(255, 0, 0, 0.1);
+            border: 1px solid #ff6b6b;
+            color: #ff6b6b;
+        }
+
+        .quick-controls {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1rem;
+            margin: 2rem 0;
+        }
+
+        .quick-btn {
+            aspect-ratio: 1;
+            min-width: 45px;
+            max-width: 60px;
+            background: linear-gradient(135deg, #00ffff, #8a2be2);
+            border: 2px solid rgba(0, 255, 255, 0.5);
+            border-radius: 20px;
+            color: white;
+            font-size: 2rem;
+            font-weight: 800;
+            cursor: pointer;
+            transition: 0.2s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 0 20px rgba(0, 255, 255, 0.3);
+        }
+
+        .quick-btn:hover {
+            transform: translateY(-5px) scale(1.05);
+            box-shadow: 0 5px 30px rgba(0, 255, 255, 0.5), 0 0 40px rgba(138, 43, 226, 0.4);
+            border-color: #00ffff;
+        }
+
+        .quick-btn:active {
+            transform: scale(0.92);
+            background: linear-gradient(135deg, #00ffff, #8a2be2);
+            box-shadow: inset 0 0 20px rgba(0, 0, 0, 0.3), 0 0 40px rgba(0, 255, 255, 0.6);
+        }
+
+        /* الـ Chatbot */
+        .chatbot-container {
+            position: fixed;
+            bottom: 120px;
+            left: 20px;
+            z-index: 999;
+        }
+
+        .chatbot-btn {
+            width: 70px;
+            height: 70px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #00ffff, #8a2be2);
+            border: 2px solid #00ffff;
+            color: white;
+            font-size: 1.8rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 0 40px rgba(0, 255, 255, 0.5);
+            transition: 0.3s;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); box-shadow: 0 0 40px rgba(0,255,255,0.5); }
+            50% { transform: scale(1.1); box-shadow: 0 0 60px rgba(138,43,226,0.7); }
+        }
+
+        .chatbot-btn:hover {
+            transform: scale(1.15);
+        }
+
+        .chatbot-window {
+            position: fixed;
+            bottom: 100px;
+            left: 20px;
+            width: 380px;
+            height: 550px;
+            background: rgba(20, 15, 40, 0.98);
+            border: 2px solid rgba(0, 255, 255, 0.3);
+            border-radius: 30px;
+            display: none;
+            flex-direction: column;
+            box-shadow: 0 20px 70px rgba(0, 255, 255, 0.4);
+            backdrop-filter: blur(20px);
+            overflow: hidden;
+            animation: slideUp 0.3s ease;
+            z-index: 1001;
+        }
+
+        @keyframes slideUp {
+            from { transform: translateY(30px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .chatbot-window.active {
+            display: flex;
+        }
+
+        .chatbot-header {
+            background: linear-gradient(135deg, rgba(0, 255, 255, 0.2), rgba(138, 43, 226, 0.2));
+            border-bottom: 2px solid rgba(0, 255, 255, 0.3);
+            padding: 1.2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .chatbot-title {
+            color: #00ffff;
+            font-weight: 800;
+            font-size: 1.2rem;
+        }
+
+        .chatbot-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .chatbot-messages::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .chatbot-messages::-webkit-scrollbar-track {
+            background: rgba(0, 255, 255, 0.1);
+        }
+
+        .chatbot-messages::-webkit-scrollbar-thumb {
+            background: rgba(0, 255, 255, 0.4);
+            border-radius: 4px;
+        }
+
+        .message {
+            display: flex;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .message.user {
+            justify-content: flex-end;
+        }
+
+        .message.bot {
+            justify-content: flex-start;
+        }
+
+        .message-content {
+            max-width: 75%;
+            padding: 1rem;
+            border-radius: 15px;
+            word-break: break-word;
+            line-height: 1.6;
+            font-size: 0.95rem;
+        }
+
+        .message.user .message-content {
+            background: linear-gradient(135deg, #00ffff, #8a2be2);
+            color: white;
+            box-shadow: 0 4px 15px rgba(0, 255, 255, 0.3);
+        }
+
+        .message.bot .message-content {
+            background: rgba(0, 255, 255, 0.15);
+            border: 1px solid rgba(0, 255, 255, 0.3);
+            color: #70d3d3;
+        }
+
+        .chatbot-input-box {
+            border-top: 1px solid rgba(0, 255, 255, 0.3);
+            padding: 1rem;
+            display: flex;
+            gap: 0.8rem;
+        }
+
+        .chatbot-input {
+            flex: 1;
+            padding: 0.9rem;
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(0, 255, 255, 0.3);
+            border-radius: 20px;
+            color: white;
+            font-size: 0.95rem;
+            direction: rtl;
+            font-family: 'Cairo', sans-serif;
+        }
+
+        .chatbot-input:focus {
+            outline: none;
+            border-color: #00ffff;
+            box-shadow: 0 0 15px rgba(0, 255, 255, 0.2);
+        }
+
+        .chatbot-send {
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #00ffff, #8a2be2);
+            border: none;
+            color: white;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: 0.2s;
+        }
+
+        .chatbot-send:active {
+            transform: scale(0.95);
+        }
+
+        footer {
+            text-align: center;
+            padding: 3rem 2rem;
+            border-top: 2px solid rgba(0, 255, 255, 0.3);
+            color: #666;
+            background: linear-gradient(135deg, rgba(3, 0, 20, 0.95), rgba(20, 5, 40, 0.9));
+            backdrop-filter: blur(20px);
+            margin-top: 4rem;
+            animation: slideUp 0.6s ease;
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        footer p {
+            margin: 0.5rem 0;
+            transition: color 0.3s ease;
+        }
+        footer p:hover {
+            color: #00ffff;
+        }
+
+        .footer-logo {
+            font-size: 2rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #00ffff, #8a2be2);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 0.5rem;
+            animation: logoPulse 3s ease-in-out infinite;
+        }
+
+        @media (max-width: 768px) {
+            .chatbot-window {
+                width: 95vw;
+                height: 80vh;
+                left: 2.5vw;
+                bottom: 100px;
+                border-radius: 20px;
+            }
+
+            .message-content {
+                max-width: 85%;
+            }
+
+            .nav-btn span {
+                display: none;
+            }
+            
+            .nav-bar {
+                padding: 0.5rem;
+                gap: 0.3rem;
+                bottom: 1rem;
+            }
+            
+            .nav-btn {
+                padding: 0.8rem 1rem;
+                font-size: 0.9rem;
+            }
+            
+            .main-content {
+                padding: 1rem;
+                margin-top: 70px;
+                margin-bottom: 100px;
+            }
+            
+            .hero-title {
+                font-size: 3rem;
+            }
+            
+            .section-title {
+                font-size: 1.8rem;
+            }
+            
+            .control-dashboard {
+                grid-template-columns: 1fr;
+            }
+            
+            .control-panel {
+                padding: 1.5rem;
+            }
+            
+            .quick-controls {
+                grid-template-columns: repeat(3, 1fr);
+                gap: 0.5rem;
+            }
+            
+            .quick-btn {
+                font-size: 1.5rem;
+                padding: 1rem;
+            }
+            
+            .project-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .team-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .stats-container {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 1rem;
+            }
+            
+            .stat-box {
+                padding: 1rem;
+            }
+            
+            .stat-number {
+                font-size: 2rem;
+            }
+            
+            .login-card {
+                padding: 2rem 1.5rem;
+                border-radius: 30px;
+            }
+            
+            .login-input, .password-input {
+                padding: 1rem;
+            }
+            
+            .ai-page-container {
+                padding: 1rem;
+            }
+            
+            .ai-chat-container {
+                min-height: 50vh;
+                padding: 1rem;
+            }
+            
+            .ai-quick-questions {
+                grid-template-columns: 1fr;
+            }
+            
+            .student-input-group {
+                flex-direction: column;
+            }
+            
+            .top-bar {
+                padding: 0.8rem 1rem;
+            }
+            
+            .logo {
+                font-size: 1.5rem;
+            }
+        }
+
+        /* استجابة كاملة لجميع الشاشات */
+        @media (max-width: 480px) {
+            .hero-title {
+                font-size: 2.5rem;
+            }
+            
+            .hero-sub {
+                font-size: 1.2rem;
+            }
+            
+            .section-title {
+                font-size: 1.5rem;
+                margin-bottom: 2rem;
+            }
+            
+            .member-card {
+                padding: 1.5rem;
+            }
+            
+            .member-avatar {
+                width: 70px;
+                height: 70px;
+                font-size: 1.8rem;
+            }
+            
+            .quick-btn {
+                font-size: 1.2rem;
+                padding: 0.8rem;
+            }
+            
+            .chatbot-btn {
+                width: 60px;
+                height: 60px;
+                font-size: 1.5rem;
+            }
+        }
+
+        /* ===== صفحة الذكاء الاصطناعي الجديدة ===== */
+        .ai-page-container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .ai-title {
+            font-size: 3rem;
+            text-align: center;
+            margin-bottom: 3rem;
+            background: linear-gradient(135deg, #00ffff, #8a2be2);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: titleEntrance 0.6s ease;
+        }
+
+        .ai-chat-container {
+            position: relative;
+            background: linear-gradient(135deg, rgba(20, 15, 40, 0.95) 0%, rgba(10, 5, 25, 0.9) 100%);
+            border: 2px solid rgba(0, 255, 255, 0.5);
+            border-radius: 25px;
+            padding: 2.5rem;
+            margin-bottom: 2rem;
+            min-height: 650px;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 0 60px rgba(0, 255, 255, 0.25), 0 0 30px rgba(138, 43, 226, 0.15), inset 0 0 40px rgba(0, 255, 255, 0.05);
+        }
+
+        .ai-messages-box {
+            flex: 1;
+            overflow-y: auto;
+            margin-bottom: 1.5rem;
+            padding: 1.5rem;
+            background: linear-gradient(to bottom, rgba(0, 0, 0, 0.4), rgba(0, 0, 0, 0.2));
+            border-radius: 15px;
+            border: 1px solid rgba(0, 255, 255, 0.15);
+        }
+
+        .ai-messages-box::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .ai-messages-box::-webkit-scrollbar-track {
+            background: rgba(0, 255, 255, 0.1);
+            border-radius: 10px;
+        }
+
+        .ai-messages-box::-webkit-scrollbar-thumb {
+            background: rgba(0, 255, 255, 0.4);
+            border-radius: 10px;
+        }
+
+        .ai-message-item {
+            margin-bottom: 1rem;
+            animation: fadeIn 0.3s ease;
+            word-wrap: break-word;
+        }
+
+        .ai-message-item.user {
+            text-align: right;
+        }
+
+        .ai-message-item.bot {
+            text-align: left;
+        }
+
+        .ai-message-text {
+            display: inline-block;
+            padding: 1rem 1.5rem;
+            border-radius: 15px;
+            max-width: 75%;
+            line-height: 1.6;
+        }
+
+        .ai-message-item.user .ai-message-text {
+            background: linear-gradient(135deg, #00ffff, #8a2be2);
+            color: white;
+        }
+
+        .ai-message-item.bot .ai-message-text {
+            background: rgba(0, 255, 255, 0.15);
+            border: 1px solid rgba(0, 255, 255, 0.3);
+            color: #70d3d3;
+        }
+
+        /* مؤشر الكتابة ثلاث نقاط */
+        .ai-message-item.typing .ai-message-text {
+            background: rgba(0, 255, 255, 0.08);
+            color: #fff;
+            font-style: italic;
+        }
+
+        .ai-message-item.typing .ai-message-text .dot {
+            animation: blink 1s infinite;
+            margin: 0 1px;
+        }
+
+        @keyframes blink {
+            0%, 100% { opacity: 0; }
+            50% { opacity: 1; }
+        }
+
+        /* ===== breadcrumb navigation ===== */
+        .breadcrumb {
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+            margin-bottom: 2rem;
+            font-size: 0.9rem;
+            color: #888;
+            flex-wrap: wrap;
+        }
+        .breadcrumb a {
+            color: #00ffff;
+            cursor: pointer;
+            transition: color 0.3s ease;
+            text-decoration: none;
+        }
+        .breadcrumb a:hover {
+            color: #8a2be2;
+            text-decoration: underline;
+        }
+        .breadcrumb span {
+            color: #666;
+        }
+        .breadcrumb .current {
+            color: #00ffff;
+            font-weight: 700;
+        }
+
+        /* تحسينات إضافية للـ transitions */
+        * {
+            transition: background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease;
+        }
+
+        /* تحسين أيقونات الأعضاء */
+        .member-avatar {
+            position: relative;
+            font-size: 2rem;
+            letter-spacing: -1px;
+        }
+
+        /* effect hover أسلس */
+        button, .nav-btn, .project-card, .stat-box {
+            will-change: transform, box-shadow;
+        }
+
+        /* سكيلتون loading state */
+        .loading-skeleton {
+            background: linear-gradient(90deg, rgba(0,255,255,0.1) 25%, rgba(0,255,255,0.05) 50%, rgba(0,255,255,0.1) 75%);
+            background-size: 200% 100%;
+            animation: loading 1.5s infinite;
+        }
+        @keyframes loading {
+            0% { background-position: 200% 0; }
+            100% { background-position: -200% 0; }
+        }
+
+        /* أزرار التحكم السريعة في أعلى صفحة التحكم */
+        .control-buttons-top .quick-controls .quick-btn {
+            padding: 0.6rem 0.8rem;
+            font-size: 1rem;
+            width: 40px;
+            height: 40px;
+            border-radius: 8px;
+            background: rgba(0,255,255,0.1);
+            border: 1px solid #00ffff;
+            color: #00ffff;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .control-buttons-top .quick-controls .quick-btn:hover {
+            background: rgba(0,255,255,0.2);
+        }
+
+        .ai-input {
+            flex: 1;
+            padding: 1rem 1.5rem;
+            background: rgba(255, 255, 255, 0.08);
+            border: 2px solid rgba(0, 255, 255, 0.3);
+            border-radius: 25px;
+            color: white;
+            font-size: 1rem;
+            direction: rtl;
+            font-family: 'Cairo', sans-serif;
+            transition: 0.3s;
+        }
+
+        .ai-input:focus {
+            outline: none;
+            border-color: #00ffff;
+            box-shadow: 0 0 20px rgba(0, 255, 255, 0.3);
+        }
+
+        .ai-send-btn {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #00ffff, #8a2be2);
+            border: none;
+            color: white;
+            font-size: 1.2rem;
+            cursor: pointer;
+            transition: 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .ai-send-btn:hover {
+            transform: scale(1.05);
+        }
+
+        .ai-send-btn:active {
+            transform: scale(0.95);
+        }
+
+        /* ===== breadcrumb navigation ===== */
+        .breadcrumb {
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+            padding: 1rem 2rem;
+            font-size: 0.9rem;
+            color: #888;
+            flex-wrap: wrap;
+            border-bottom: 1px solid rgba(0,255,255,0.2);
+        }
+        .breadcrumb a {
+            color: #00ffff;
+            cursor: pointer;
+            transition: color 0.3s ease;
+            text-decoration: none;
+        }
+        .breadcrumb a:hover {
+            color: #8a2be2;
+            text-decoration: underline;
+        }
+        .breadcrumb .current {
+            color: #00ffff;
+            font-weight: 700;
+        }
+
+        .ai-voice-btn {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: rgba(0, 255, 255, 0.2);
+            border: 2px solid rgba(0, 255, 255, 0.5);
+            color: #00ffff;
+            font-size: 1.2rem;
+            cursor: pointer;
+            transition: 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .ai-voice-btn:hover {
+            background: rgba(0, 255, 255, 0.3);
+        }
+
+        .ai-voice-btn.listening {
+            animation: voicePulse 0.5s ease infinite;
+        }
+
+        @keyframes voicePulse {
+            0%, 100% { box-shadow: 0 0 10px rgba(0, 255, 255, 0.5); }
+            50% { box-shadow: 0 0 30px rgba(0, 255, 255, 0.8); }
+        }
+
+        .ai-quick-questions {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-top: 2rem;
+        }
+
+        .ai-quick-btn {
+            padding: 1rem;
+            background: linear-gradient(135deg, rgba(0, 255, 255, 0.2), rgba(138, 43, 226, 0.15));
+            border: 2px solid rgba(0, 255, 255, 0.4);
+            border-radius: 15px;
+            color: #00ffff;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            font-weight: 700;
+            font-size: 0.95rem;
+            box-shadow: 0 0 15px rgba(0, 255, 255, 0.1);
+        }
+
+        .ai-quick-btn:hover {
+            background: linear-gradient(135deg, rgba(0, 255, 255, 0.35), rgba(138, 43, 226, 0.3));
+            border-color: #00ffff;
+            transform: translateY(-4px);
+            box-shadow: 0 8px 25px rgba(0, 255, 255, 0.3), 0 0 20px rgba(138, 43, 226, 0.2);
+        }
+
+        /* ===== لغة التبديل ===== */
+        .language-toggle {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            z-index: 9999;
+            display: flex;
+            gap: 10px;
+            background: rgba(0, 255, 255, 0.1);
+            border: 2px solid rgba(0, 255, 255, 0.3);
+            border-radius: 30px;
+            padding: 8px 15px;
+        }
+
+        .lang-btn {
+            width: 45px;
+            height: 45px;
+            border: none;
+            border-radius: 50%;
+            background: rgba(0, 255, 255, 0.2);
+            color: #00ffff;
+            cursor: pointer;
+            font-weight: 700;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .lang-btn.active {
+            background: linear-gradient(135deg, #00ffff, #8a2be2);
+            color: white;
+            box-shadow: 0 0 20px rgba(0, 255, 255, 0.5);
+        }
+
+        .lang-btn:hover {
+            transform: scale(1.1);
+        }
+
+        /* ===== إدارة الطلاب الجديدة ===== */
+        .student-manager {
+            background: rgba(0, 255, 255, 0.1);
+            border: 2px solid rgba(0, 255, 255, 0.3);
+            border-radius: 20px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .student-input-group {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .student-input {
+            flex: 1;
+            padding: 1rem;
+            background: rgba(0, 0, 0, 0.3);
+            border: 2px solid rgba(0, 255, 255, 0.3);
+            border-radius: 15px;
+            color: white;
+            font-size: 1rem;
+            direction: rtl;
+            font-family: 'Cairo', sans-serif;
+        }
+
+        .student-input::placeholder {
+            color: rgba(255, 255, 255, 0.4);
+        }
+
+        .student-input:focus {
+            outline: none;
+            border-color: #00ffff;
+            box-shadow: 0 0 15px rgba(0, 255, 255, 0.3);
+        }
+
+        .search-student-btn {
+            padding: 1rem 2rem;
+            background: linear-gradient(135deg, #00ffff, #8a2be2);
+            border: none;
+            border-radius: 15px;
+            color: white;
+            cursor: pointer;
+            font-weight: 700;
+            transition: all 0.3s ease;
+            white-space: nowrap;
+        }
+
+        .search-student-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 20px rgba(0, 255, 255, 0.4);
+        }
+
+        .student-list-custom {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+            gap: 1rem;
+        }
+
+        .student-tag {
+            background: rgba(138, 43, 226, 0.25);
+            border: 2px solid rgba(138, 43, 226, 0.5);
+            border-radius: 20px;
+            padding: 1rem 1.2rem;
+            color: #fff;
+            font-weight: 700;
+            text-align: center;
+            position: relative;
+            cursor: pointer;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+            transition: transform 0.2s, background 0.3s;
+        }
+
+        .student-tag:hover {
+            background: rgba(138, 43, 226, 0.5);
+            transform: translateY(-2px) scale(1.05);
+        }
+        .student-tag .remove-btn {
+            position: absolute;
+            top: -8px;
+            right: -8px;
+            width: 20px;
+            height: 20px;
+            background: #ff1493;
+            border: none;
+            border-radius: 50%;
+            color: white;
+            cursor: pointer;
+            font-size: 0.8rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* ===== صورة AI ===== */
+        .ai-image-upload {
+            margin-bottom: 2rem;
+        }
+
+        .ai-image-input-group {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+            background: rgba(0, 255, 255, 0.1);
+            border: 2px dashed rgba(0, 255, 255, 0.3);
+            border-radius: 20px;
+            padding: 1.5rem;
+            transition: all 0.3s ease;
+        }
+
+        .ai-image-input-group:hover {
+            border-color: #00ffff;
+            background: rgba(0, 255, 255, 0.15);
+        }
+
+        #aiImageInput {
+            display: none;
+        }
+
+        .ai-image-btn {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #00ffff, #8a2be2);
+            border: none;
+            color: white;
+            font-size: 1.5rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+            flex-shrink: 0;
+        }
+
+        .ai-image-btn:hover {
+            transform: scale(1.1);
+            box-shadow: 0 0 20px rgba(0, 255, 255, 0.5);
+        }
+
+        .ai-image-preview {
+            width: 120px;
+            height: 120px;
+            border-radius: 15px;
+            overflow: hidden;
+            border: 3px solid rgba(0, 255, 255, 0.5);
+            flex-shrink: 0;
+            box-shadow: 0 0 20px rgba(0, 255, 255, 0.3), inset 0 0 15px rgba(0, 255, 255, 0.1);
+            transition: all 0.3s ease;
+        }
+
+        .ai-image-preview:hover {
+            box-shadow: 0 0 30px rgba(0, 255, 255, 0.5), inset 0 0 20px rgba(0, 255, 255, 0.2);
+            transform: scale(1.05);
+        }
+
+        .ai-image-preview img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }        .ai-image-text {
+            flex: 1;
+            color: #888;
+        }
+    </style>
+</head>
+<body>
+    <div class="background"></div>
+
+    <!-- شاشة الدخول الفاخرة -->
+    <div class="login-screen" id="loginScreen">
+        <div class="login-card">
+            <div class="login-logo">
+                <svg viewBox="0 0 200 200" style="width: 120px; height: 120px;">
+                    <defs>
+                        <linearGradient id="panelGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" style="stop-color:#00ffff;stop-opacity:1" />
+                            <stop offset="100%" style="stop-color:#8a2be2;stop-opacity:1" />
+                        </linearGradient>
+                        <filter id="panelGlow">
+                            <feGaussianBlur stdDeviation="2" result="coloredBlur"/>
+                            <feMerge>
+                                <feMergeNode in="coloredBlur"/>
+                                <feMergeNode in="SourceGraphic"/>
+                            </feMerge>
+                        </filter>
+                    </defs>
+                    
+                    <!-- الشمس -->
+                    <circle cx="100" cy="50" r="30" fill="#ffff00" filter="url(#panelGlow)" opacity="0.9">
+                        <animate attributeName="r" values="30;35;30" dur="2s" repeatCount="indefinite"/>
+                    </circle>
+                    
+                    <!-- اللوح الأيسر -->
+                    <rect x="30" y="100" width="50" height="60" fill="url(#panelGradient)" stroke="#00ffff" stroke-width="2" rx="5" filter="url(#panelGlow)">
+                        <animate attributeName="opacity" values="0.7;1;0.7" dur="3s" repeatCount="indefinite"/>
+                    </rect>
+                    <rect x="35" y="105" width="40" height="15" fill="rgba(0,255,255,0.2)" rx="2"/>
+                    <rect x="35" y="125" width="40" height="15" fill="rgba(0,255,255,0.2)" rx="2"/>
+                    <rect x="35" y="145" width="40" height="10" fill="rgba(0,255,255,0.2)" rx="2"/>
+                    
+                    <!-- اللوح الأيمن -->
+                    <rect x="120" y="100" width="50" height="60" fill="url(#panelGradient)" stroke="#00ffff" stroke-width="2" rx="5" filter="url(#panelGlow)">
+                        <animate attributeName="opacity" values="0.7;1;0.7" dur="3.2s" repeatCount="indefinite"/>
+                    </rect>
+                    <rect x="125" y="105" width="40" height="15" fill="rgba(0,255,255,0.2)" rx="2"/>
+                    <rect x="125" y="125" width="40" height="15" fill="rgba(0,255,255,0.2)" rx="2"/>
+                    <rect x="125" y="145" width="40" height="10" fill="rgba(0,255,255,0.2)" rx="2"/>
+                    
+                    <!-- خطوط الطاقة -->
+                    <line x1="55" y1="100" x2="55" y2="80" stroke="#00ffff" stroke-width="2" opacity="0.6">
+                        <animate attributeName="opacity" values="0.3;1;0.3" dur="1.5s" repeatCount="indefinite"/>
+                    </line>
+                    <line x1="145" y1="100" x2="145" y2="80" stroke="#00ffff" stroke-width="2" opacity="0.6">
+                        <animate attributeName="opacity" values="0.3;1;0.3" dur="1.5s" repeatCount="indefinite"/>
+                    </line>
+                </svg>
+            </div>
+            <div class="login-subtitle">SPCR</div>
+            <div class="login-tagline">SOLAR PANEL CLEANING ROBOT</div>
+            
+            <div class="login-form-group">
+                <input type="text" class="login-input" id="userName" placeholder="👤 أدخل اسمك الكامل" autocomplete="off">
+            </div>
+
+            <div class="login-form-group">
+                <input type="text" class="login-input" id="academicId" placeholder="🎓 الرقم الأكاديمي" autocomplete="off">
+            </div>
+            
+            <div class="login-form-group">
+                <input type="password" class="password-input" id="password" placeholder="🔐 كلمة السر" autocomplete="off">
+            </div>
+            
+            <button type="button" class="login-btn" onclick="secureLogin(); return false;">
+                <i class="fas fa-sign-in-alt"></i> دخول الآن
+            </button>
+
+            <div class="login-note">
+             مرحبا بكم
+            </div>
+        </div>
+    </div>
+
+    <!-- الشريط العلوي -->
+    <div class="top-bar">
+        <div style="display: flex; align-items: center;">
+            <div class="menu-toggle" onclick="toggleSideMenu()">☰</div>
+            <div class="logo">⚡ SPCR</div>
+        </div>
+        <div style="display: flex; align-items: center; gap: 1rem;">
+            <!-- أزرار التحكم السريع في الأعلى -->
+
+            <div class="user-info" id="userInfo" style="display: none;">
+                <div class="user-avatar" id="userAvatar"></div>
+                <span id="displayName"></span>
+            </div>
+        </div>
+    </div>
+
+    <!-- قائمة التنقل -->
+    <div class="nav-bar">
+        <div class="nav-btn active" onclick="showPage(1)"><i class="fas fa-home"></i><span>الرئيسية</span></div>
+        <div class="nav-btn" onclick="showPage(2)"><i class="fas fa-robot"></i><span>المشروع</span></div>
+        <div class="nav-btn" onclick="showPage(3)"><i class="fas fa-users"></i><span>الفريق</span></div>
+        <div class="nav-btn" onclick="showPage(4)"><i class="fas fa-gamepad"></i><span>التحكم</span></div>
+        <div class="nav-btn" onclick="showPage(6)"><i class="fas fa-brain"></i><span>الذكاء</span></div>
+        <div class="nav-btn" onclick="showPage(5)"><i class="fas fa-phone-alt"></i><span>التواصل</span></div>
+        <div class="nav-btn" onclick="showPage(7)"><i class="fas fa-cog"></i><span>الإعدادات</span></div>
+    </div>
+
+    <!-- breadcrumb navigation -->
+    <div class="breadcrumb" id="breadcrumb-nav" style="display: flex;">
+        <a onclick="showPage(1)" style="cursor: pointer;">⚡ SPCR</a>
+        <span>/</span>
+        <span class="current" id="breadcrumb-text">الرئيسية</span>
+    </div>
+
+    <div style="animation: fadeInContent 0.6s ease;">
+        <!-- صفحة 1: الرئيسية -->
+        <div id="page1" class="page active-page">
+            <div class="hero-section">
+                <div class="hero-title">SPCR</div>
+                <div class="hero-sub">🌞 روبوت تنظيف الألواح الشمسية الذكي</div>
+                <p style="color: #00ffff; font-size: 1.2rem; max-width: 700px; margin: 2rem auto; line-height: 1.8;">
+                    تقنية الذكاء الاصطناعي + أتمتة كاملة = كفاءة عالية ☀️
+                </p>
+                
+                <!-- رسومات الألواح الشمسية والروبوت -->
+                <svg viewBox="0 0 1000 600" style="max-width: 800px; margin: 3rem auto; width: 100%; height: auto;">
+                    <defs>
+                        <linearGradient id="panelGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" style="stop-color:#1a1a4d;stop-opacity:1" />
+                            <stop offset="100%" style="stop-color:#0d0d26;stop-opacity:1" />
+                        </linearGradient>
+                        <linearGradient id="sunGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" style="stop-color:#ffff00;stop-opacity:1" />
+                            <stop offset="100%" style="stop-color:#ffaa00;stop-opacity:1" />
+                        </linearGradient>
+                        <filter id="glow">
+                            <feGaussianBlur stdDeviation="3" result="coloredBlur"/>
+                            <feMerge>
+                                <feMergeNode in="coloredBlur"/>
+                                <feMergeNode in="SourceGraphic"/>
+                            </feMerge>
+                        </filter>
+                        <filter id="robotShadow">
+                            <feDropShadow dx="2" dy="4" stdDeviation="3" flood-opacity="0.4"/>
+                        </filter>
+                    </defs>
+                    
+                    <!-- الشمس المتحركة -->
+                    <circle cx="900" cy="100" r="50" fill="url(#sunGrad)" opacity="0.8">
+                        <animate attributeName="r" values="50;55;50" dur="3s" repeatCount="indefinite"/>
+                    </circle>
+                    <circle cx="900" cy="100" r="50" fill="#ffff00" opacity="0.2" filter="url(#glow)">
+                        <animate attributeName="r" values="50;70;50" dur="3s" repeatCount="indefinite"/>
+                    </circle>
+                    
+                    <!-- الألواح الشمسية -->
+                    <!-- لوح 1 -->
+                    <rect x="80" y="350" width="180" height="120" fill="url(#panelGrad)" stroke="#00ffff" stroke-width="2" rx="10"/>
+                    <rect x="90" y="360" width="160" height="30" fill="#0a3a3a" stroke="#00ffff" stroke-width="1" rx="5"/>
+                    <rect x="90" y="400" width="160" height="30" fill="#0a3a3a" stroke="#00ffff" stroke-width="1" rx="5"/>
+                    <rect x="90" y="440" width="160" height="25" fill="#0a3a3a" stroke="#00ffff" stroke-width="1" rx="5"/>
+                    <circle cx="140" cy="375" r="4" fill="#ffff00" opacity="0.7">
+                        <animate attributeName="opacity" values="0.3;1;0.3" dur="2s" repeatCount="indefinite"/>
+                    </circle>
+                    <circle cx="200" cy="390" r="4" fill="#ffff00" opacity="0.7">
+                        <animate attributeName="opacity" values="0.3;1;0.3" dur="2.2s" repeatCount="indefinite"/>
+                    </circle>
+                    <circle cx="130" cy="415" r="4" fill="#ffff00" opacity="0.7">
+                        <animate attributeName="opacity" values="0.3;1;0.3" dur="2.4s" repeatCount="indefinite"/>
+                    </circle>
+                    
+                    <!-- لوح 2 -->
+                    <rect x="420" y="350" width="180" height="120" fill="url(#panelGrad)" stroke="#00ffff" stroke-width="2" rx="10"/>
+                    <rect x="430" y="360" width="160" height="30" fill="#0a3a3a" stroke="#00ffff" stroke-width="1" rx="5"/>
+                    <rect x="430" y="400" width="160" height="30" fill="#0a3a3a" stroke="#00ffff" stroke-width="1" rx="5"/>
+                    <rect x="430" y="440" width="160" height="25" fill="#0a3a3a" stroke="#00ffff" stroke-width="1" rx="5"/>
+                    <circle cx="480" cy="375" r="4" fill="#ffff00" opacity="0.7">
+                        <animate attributeName="opacity" values="0.3;1;0.3" dur="2.1s" repeatCount="indefinite"/>
+                    </circle>
+                    <circle cx="540" cy="390" r="4" fill="#ffff00" opacity="0.7">
+                        <animate attributeName="opacity" values="0.3;1;0.3" dur="2.3s" repeatCount="indefinite"/>
+                    </circle>
+                    <circle cx="470" cy="415" r="4" fill="#ffff00" opacity="0.7">
+                        <animate attributeName="opacity" values="0.3;1;0.3" dur="2.5s" repeatCount="indefinite"/>
+                    </circle>
+                    
+                    <!-- لوح 3 -->
+                    <rect x="760" y="350" width="180" height="120" fill="url(#panelGrad)" stroke="#00ffff" stroke-width="2" rx="10"/>
+                    <rect x="770" y="360" width="160" height="30" fill="#0a3a3a" stroke="#00ffff" stroke-width="1" rx="5"/>
+                    <rect x="770" y="400" width="160" height="30" fill="#0a3a3a" stroke="#00ffff" stroke-width="1" rx="5"/>
+                    <rect x="770" y="440" width="160" height="25" fill="#0a3a3a" stroke="#00ffff" stroke-width="1" rx="5"/>
+                    <circle cx="820" cy="375" r="4" fill="#ffff00" opacity="0.7">
+                        <animate attributeName="opacity" values="0.3;1;0.3" dur="2.2s" repeatCount="indefinite"/>
+                    </circle>
+                    <circle cx="880" cy="390" r="4" fill="#ffff00" opacity="0.7">
+                        <animate attributeName="opacity" values="0.3;1;0.3" dur="2.4s" repeatCount="indefinite"/>
+                    </circle>
+                    <circle cx="810" cy="415" r="4" fill="#ffff00" opacity="0.7">
+                        <animate attributeName="opacity" values="0.3;1;0.3" dur="2.6s" repeatCount="indefinite"/>
+                    </circle>
+                    
+                    <!-- الروبوت يتحرك فوق الألواح -->
+                    <g id="robot" filter="url(#robotShadow)">
+                        <!-- الجسم الرئيسي -->
+                        <rect x="300" y="200" width="100" height="90" fill="#1a3a3a" stroke="#00ffff" stroke-width="2" rx="8"/>
+                        
+                        <!-- الرأس -->
+                        <circle cx="350" cy="170" r="25" fill="#00ffff" stroke="#008888" stroke-width="2"/>
+                        
+                        <!-- العيون -->
+                        <circle cx="340" cy="165" r="5" fill="#000"/>
+                        <circle cx="360" cy="165" r="5" fill="#000"/>
+                        <circle cx="338" cy="163" r="2" fill="#00ff00"/>
+                        <circle cx="358" cy="163" r="2" fill="#00ff00">
+                            <animate attributeName="fill" values="#00ff00;#ffff00;#00ff00" dur="2s" repeatCount="indefinite"/>
+                        </circle>
+                        
+                        <!-- الأنوار -->
+                        <circle cx="310" cy="185" r="3" fill="#ff0000" opacity="0.8">
+                            <animate attributeName="opacity" values="0.3;1;0.3" dur="1.5s" repeatCount="indefinite"/>
+                        </circle>
+                        <circle cx="390" cy="185" r="3" fill="#ff0000" opacity="0.8">
+                            <animate attributeName="opacity" values="0.3;1;0.3" dur="1.5s" repeatCount="indefinite"/>
+                        </circle>
+                        
+                        <!-- الذراع اليسرى (فرشاة) -->
+                        <rect x="260" y="240" width="35" height="25" fill="#8a2be2" stroke="#00ffff" stroke-width="1" rx="3">
+                            <animate attributeName="x" values="260;240;260" dur="2s" repeatCount="indefinite"/>
+                        </rect>
+                        <circle cx="265" cy="252" r="8" fill="#00ffff" stroke="#008888" stroke-width="1"/>
+                        
+                        <!-- الذراع اليمنى (فرشاة) -->
+                        <rect x="405" y="240" width="35" height="25" fill="#8a2be2" stroke="#00ffff" stroke-width="1" rx="3">
+                            <animate attributeName="x" values="405;425;405" dur="2s" repeatCount="indefinite"/>
+                        </rect>
+                        <circle cx="440" cy="252" r="8" fill="#00ffff" stroke="#008888" stroke-width="1"/>
+                        
+                        <!-- العجلات -->
+                        <circle cx="325" cy="300" r="12" fill="#333" stroke="#00ffff" stroke-width="2"/>
+                        <circle cx="375" cy="300" r="12" fill="#333" stroke="#00ffff" stroke-width="2"/>
+                        <circle cx="325" cy="300" r="6" fill="none" stroke="#00ffff" stroke-width="1"/>
+                        <circle cx="375" cy="300" r="6" fill="none" stroke="#00ffff" stroke-width="1">
+                            <animateTransform attributeName="transform" type="rotate" from="0 375 300" to="360 375 300" dur="1s" repeatCount="indefinite"/>
+                        </circle>
+                        
+                        <!-- حركة الروبوت -->
+                        <animateTransform attributeName="transform" type="translate" values="0,0; 100,0; 200,0; 250,0; 200,0; 100,0; 0,0" dur="8s" repeatCount="indefinite"/>
+                    </g>
+                    
+                    <!-- شريط توهج -->\n                    <rect x="0" y="480" width="1000" height="80" fill="url(#panelGrad)" opacity="0.3"/>
+                    <text x="500" y="530" text-anchor="middle" fill="#00ffff" font-size="18" font-weight="bold">
+                        🤖 روبوت ذكي يعمل 24/7 | 📊 زيادة كفاءة 35% | 💨 بدون مياه
+                    </text>
+                </svg>
+                
+                <button class="login-btn" style="width: auto; padding: 1rem 3rem; margin-top: 2rem;" onclick="showPage(4)">
+                    ابدأ التحكم الآن <i class="fas fa-arrow-left"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- صفحة 2: المشروع -->
+        <div id="page2" class="page">
+            <h2 class="section-title">🚀 مشروع SPCR</h2>
+            
+            <div class="stats-container">
+                <div class="stat-box">
+                    <div class="stat-number">35%</div>
+                    <div>↑ زيادة الكفاءة</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-number">0L</div>
+                    <div>مياه مستخدمة</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-number">24/7</div>
+                    <div>عمل مستمر</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-number">33</div>
+                    <div>👨‍💼 مهندس</div>
+                </div>
+            </div>
+
+            <div class="project-grid">
+                <div class="project-card">
+                    <h3 style="color: #ff1493; font-size: 1.5rem; margin-bottom: 1rem;">❌ المشاكل</h3>
+                    <ul style="list-style: none;">
+                        <li style="padding: 0.8rem; border-bottom: 1px solid rgba(0,255,255,0.2);">📉 فقدان 30% من الطاقة</li>
+                        <li style="padding: 0.8rem; border-bottom: 1px solid rgba(0,255,255,0.2);">⚠️ مخاطر على العمال</li>
+                        <li style="padding: 0.8rem; border-bottom: 1px solid rgba(0,255,255,0.2);">💧 5 لتر مياه لكل لوح</li>
+                        <li style="padding: 0.8rem;">🔧 تكاليف صيانة عالية</li>
+                    </ul>
+                </div>
+
+                <div class="project-card">
+                    <h3 style="color: #00ff00; font-size: 1.5rem; margin-bottom: 1rem;">✅ الحلول</h3>
+                    <ul style="list-style: none;">
+                        <li style="padding: 0.8rem; border-bottom: 1px solid rgba(0,255,255,0.2);">🤖 روبوت ذكي بـ AI</li>
+                        <li style="padding: 0.8rem; border-bottom: 1px solid rgba(0,255,255,0.2);">💨 تنظيف جاف بلا مياه</li>
+                        <li style="padding: 0.8rem; border-bottom: 1px solid rgba(0,255,255,0.2);">🛡️ نظام أمان متقدم</li>
+                        <li style="padding: 0.8rem;">📱 تحكم عن بعد ذكي</li>
+                    </ul>
+                </div>
+            </div>
+
+            <h3 style="color: #00ffff; margin: 3rem 0 2rem 0; font-size: 1.4rem;">⚙️ المكونات الإلكترونية</h3>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 1rem;">
+                <div style="background: rgba(0,255,255,0.1); border: 1px solid rgba(0,255,255,0.3); border-radius: 15px; padding: 1.5rem; text-align: center; cursor: pointer; transition: 0.3s;" onmouseover="this.style.transform='scale(1.05)'" onmouseout="this.style.transform='scale(1)'">🖥️ Raspberry Pi 5</div>
+                <div style="background: rgba(0,255,255,0.1); border: 1px solid rgba(0,255,255,0.3); border-radius: 15px; padding: 1.5rem; text-align: center; cursor: pointer; transition: 0.3s;" onmouseover="this.style.transform='scale(1.05)'" onmouseout="this.style.transform='scale(1)'">🔌 Arduino MEGA</div>
+                <div style="background: rgba(0,255,255,0.1); border: 1px solid rgba(0,255,255,0.3); border-radius: 15px; padding: 1.5rem; text-align: center; cursor: pointer; transition: 0.3s;" onmouseover="this.style.transform='scale(1.05)'" onmouseout="this.style.transform='scale(1)'">🔋 LiFePO4 20Ah</div>
+                <div style="background: rgba(0,255,255,0.1); border: 1px solid rgba(0,255,255,0.3); border-radius: 15px; padding: 1.5rem; text-align: center; cursor: pointer; transition: 0.3s;" onmouseover="this.style.transform='scale(1.05)'" onmouseout="this.style.transform='scale(1)'">⚙️ 4 محركات DC</div>
+                <div style="background: rgba(0,255,255,0.1); border: 1px solid rgba(0,255,255,0.3); border-radius: 15px; padding: 1.5rem; text-align: center; cursor: pointer; transition: 0.3s;" onmouseover="this.style.transform='scale(1.05)'" onmouseout="this.style.transform='scale(1)'">📷 كاميرا 8MP</div>
+                <div style="background: rgba(0,255,255,0.1); border: 1px solid rgba(0,255,255,0.3); border-radius: 15px; padding: 1.5rem; text-align: center; cursor: pointer; transition: 0.3s;" onmouseover="this.style.transform='scale(1.05)'" onmouseout="this.style.transform='scale(1)'">📍 حساس LiDAR</div>
+            </div>
+
+            <h3 style="color: #00ffff; margin: 3rem 0 2rem 0; font-size: 1.4rem;">🧠 تقنيات الذكاء الاصطناعي</h3>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1rem;">
+                <div style="background: rgba(138,43,226,0.15); border: 2px solid rgba(138,43,226,0.4); border-radius: 15px; padding: 2rem; text-align: center;">
+                    <div style="font-size: 2rem; margin-bottom: 0.5rem;">🧬</div>
+                    <div style="color: #8a2be2; font-weight: 700;">Deep Learning</div>
+                </div>
+                <div style="background: rgba(0,255,255,0.15); border: 2px solid rgba(0,255,255,0.4); border-radius: 15px; padding: 2rem; text-align: center;">
+                    <div style="font-size: 2rem; margin-bottom: 0.5rem;">👁️</div>
+                    <div style="color: #00ffff; font-weight: 700;">Computer Vision</div>
+                </div>
+                <div style="background: rgba(255,20,147,0.15); border: 2px solid rgba(255,20,147,0.4); border-radius: 15px; padding: 2rem; text-align: center;">
+                    <div style="font-size: 2rem; margin-bottom: 0.5rem;">📍</div>
+                    <div style="color: #ff1493; font-weight: 700;">Path Planning</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- صفحة 3: الفريق -->
+        <div id="page3" class="page">
+            <h2 class="section-title">👥 فريق SPCR - 33 مهندس ومهندسة</h2>
+            
+            <!-- إدارة الطلاب -->
+            <div class="student-manager">
+                <h3 style="color: #00ffff; margin-bottom: 1rem;">🔍 البحث عن طالب</h3>
+                <div class="student-input-group">
+                    <input type="text" class="student-input" id="newStudentName" placeholder="ابحث عن اسم الطالب أو الرقم..." onkeypress="if(event.key==='Enter') searchStudent()">
+                    <button class="search-student-btn" onclick="searchStudent()"><i class="fas fa-search"></i> بحث</button>
+                </div>
+                <div class="student-list-custom" id="customStudentList"></div>
+            </div>
+            
+            <div class="team-grid" id="teamGrid"></div>
+        </div>
+
+        <!-- صفحة 4: التحكم -->
+        <div id="page4" class="page">
+            <h2 style="text-align: center; color: #00ffff; margin-bottom: 2rem; font-size: 2rem;">🎮 لوحة التحكم الذكية</h2>
+            
+            <!-- أزرار التحكم تظهر مباشرة تحت العنوان -->
+            <div class="control-buttons-top" style="margin-bottom: 2rem; text-align:center;">
+                <div class="quick-controls" style="display:inline-flex; gap:0.5rem;">
+                    <button class="quick-btn" onclick="sendRobotCommand('forward')">↑</button>
+                    <button class="quick-btn" onclick="sendRobotCommand('left')">←</button>
+                    <button class="quick-btn" onclick="sendRobotCommand('stop')">⏹️</button>
+                    <button class="quick-btn" onclick="sendRobotCommand('right')">→</button>
+                    <button class="quick-btn" onclick="sendRobotCommand('backward')">↓</button>
+                </div>
+                <!-- السرعة تحل مكان زر المياه -->
+                <div class="speed-control">
+                    <label for="speedSlider">⚡ السرعة: <span id="speedValue">70</span>%</label><br>
+                    <input type="range" id="speedSlider" min="0" max="100" value="70" oninput="updateSpeed(this.value)">
+                </div>
+                <div style="display:inline-grid; grid-template-columns: repeat(3, auto); gap:0.8rem; margin-top:1rem;">
+                    <button class="login-btn" onclick="sendRobotCommand('clean'); return false;">🧹 تنظيف</button>
+                        <h3 style="color: #00ffff; margin-bottom: 1rem;">🔌 الاتصال بـ Raspberry Pi</h3>
+                        <input type="text" class="ip-input" id="piAddress" placeholder="192.168.1.100" value="192.168.1.100">
+                        <button class="login-btn" style="width: 100%;" onclick="connectToPi()">⚡ اتصال</button>
+                        <div class="status-badge offline" id="piStatus">
+                            <i class="fas fa-circle"></i> غير متصل
+                        </div>
+                    </div>
+                    
+                    <div class="control-panel">
+                        <h3 style="color: #00ffff; margin-bottom: 1rem;">📹 البث المباشر</h3>
+                        <div style="height: 250px; background: #000; border-radius: 15px; display: flex; align-items: center; justify-content: center; border: 2px dashed rgba(0,255,255,0.2);">
+                            <i class="fas fa-video" style="font-size: 3rem; color: #333;"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <div>
+                    <div class="control-panel">
+                        <h3 style="color: #00ffff; margin-bottom: 1rem;">🔋 حالة البطارية</h3>
+                        <div style="margin: 1rem 0;">
+                            <div style="display: flex; justify-content: space-between; margin-bottom: 0.8rem;">
+                                <span>نسبة الشحن</span>
+                                <span id="batteryLevel" style="color: #00ffff; font-weight: 700;">87%</span>
+                            </div>
+                            <div style="height: 15px; background: #333; border-radius: 10px; overflow: hidden; border: 1px solid rgba(0,255,255,0.3);">
+                                <div style="width: 87%; height: 100%; background: linear-gradient(90deg, #00ffff, #8a2be2); border-radius: 10px;" id="batteryFill"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- صفحة 6: الذكاء الاصطناعي -->
+        <div id="page6" class="page">
+            <div class="ai-page-container">
+                <h2 class="ai-title">🤖 مساعد SPCR الذكي - نسختك الخاصة</h2>
+                
+                <!-- رفع الصور للـ AI -->
+                <div class="ai-image-upload">
+                    <div class="ai-image-input-group">
+                        <button class="ai-image-btn" onclick="document.getElementById('aiImageInput').click()" title="اختر صورة">
+                            <i class="fas fa-image"></i>
+                        </button>
+                        <input type="file" id="aiImageInput" accept="image/*" onchange="handleImageUpload(event)">
+                        <div id="aiImagePreviewContainer" style="display: none;">
+                            <div class="ai-image-preview">
+                                <img id="aiImagePreview" src="" alt="معاينة">
+                            </div>
+                        </div>
+                        <div class="ai-image-text" id="aiImageText">📸 اضغط لرفع صورة أو اسحب وأسقط صورة هنا</div>
+                    </div>
+                </div>
+                
+                <div class="ai-chat-container">
+                    <button class="ai-clear-btn" onclick="clearChat()" title="مسح الشات"><i class="fas fa-trash-alt"></i></button>
+                    <div class="ai-messages-box" id="aiMessagesBox">
+                        <div class="ai-message-item bot">
+                            <div class="ai-message-text">
+                                👋 مرحباً بك! أنا مساعدك الذكي لـ SPCR
+                                <br><br>
+                                يمكنك التحدث معي مباشرة أو اكتب سؤالك أو استخدم الميكروفون
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="ai-input-group">
+                        <button class="ai-voice-btn" id="voiceBtn" title="استخدم الميكروفون" onclick="startVoiceInput()">
+                            <i class="fas fa-microphone"></i>
+                        </button>
+                        <input type="text" class="ai-input" id="aiFullInput" placeholder="اكتب سؤالك..." onkeypress="if(event.key==='Enter') sendAIFullMessage()">
+                        <button class="ai-send-btn" onclick="sendAIFullMessage()">
+                            <i class="fas fa-paper-plane"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <h3 style="color: #00ffff; margin-top: 2rem; margin-bottom: 1rem;">❓ أسئلة شائعة:</h3>
+                <div class="ai-quick-questions">
+                    <button class="ai-quick-btn" onclick="askQuestion('ما هو SPCR؟')">ما هو SPCR؟</button>
+                    <button class="ai-quick-btn" onclick="askQuestion('المزايا والفوائد')">المزايا 🌟</button>
+                    <button class="ai-quick-btn" onclick="askQuestion('كيفية التحكم')">التحكم 🎮</button>
+                    <button class="ai-quick-btn" onclick="askQuestion('المكونات الإلكترونية')">المكونات ⚙️</button>
+                    <button class="ai-quick-btn" onclick="askQuestion('تقنيات الذكاء الاصطناعي')">تقنيات AI 🧬</button>
+                    <button class="ai-quick-btn" onclick="askQuestion('معلومات الفريق')">الفريق 👥</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- صفحة 5: التواصل -->
+        <div id="page5" class="page">
+            <h2 class="section-title">📞 تواصل معنا</h2>
+            
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 2rem; margin: 2rem 0;">
+                <div class="project-card">
+                    <div style="font-size: 3rem; text-align: center; margin-bottom: 1rem;">💬</div>
+                    <h3 style="color: #00ffff; text-align: center;">WhatsApp</h3>
+                    <p style="text-align: center; color: #888; margin: 1rem 0;"><strong dir="ltr">+20 127 703 1154</strong></p>
+                    <p style="text-align: center; margin-top: 1rem;"><a href="https://wa.me/201277031154" style="background: linear-gradient(135deg, #00ffff, #8a2be2); padding: 1rem 2rem; border-radius: 30px; text-decoration: none; color: white; font-weight: 700; display: inline-block;">راسلنا الآن</a></p>
+                </div>
+
+                <div class="project-card">
+                    <div style="font-size: 3rem; text-align: center; margin-bottom: 1rem;">📧</div>
+                    <h3 style="color: #00ffff; text-align: center;">البريد الإلكتروني</h3>
+                    <p style="text-align: center; color: #888; margin: 1rem 0;"><strong>mohamedalpopggh@gmail.com</strong></p>
+                    <p style="text-align: center; margin-top: 1rem;"><a href="mailto:mohamedalpopggh@gmail.com" style="background: linear-gradient(135deg, #00ffff, #8a2be2); padding: 1rem 2rem; border-radius: 30px; text-decoration: none; color: white; font-weight: 700; display: inline-block;">أرسل رسالة</a></p>
+                </div>
+
+                <div class="project-card">
+                    <div style="font-size: 3rem; text-align: center; margin-bottom: 1rem;">🌐</div>
+                    <h3 style="color: #00ffff; text-align: center;">تابعنا</h3>
+                    <p style="text-align: center; color: #888; margin: 1rem 0;"><strong>SPCR Team</strong></p>
+                    <p style="text-align: center; margin-top: 1rem;"><a href="#" style="background: linear-gradient(135deg, #00ffff, #8a2be2); padding: 1rem 2rem; border-radius: 30px; text-decoration: none; color: white; font-weight: 700; display: inline-block;">زيارة القناة</a></p>
+                </div>
+            </div>
+        </div>
+
+        <!-- صفحة 7: الإعدادات -->
+        <div id="page7" class="page">
+            <h2 class="section-title">⚙️ الإعدادات</h2>
+            
+            <!-- تبديل اللغة -->
+            <div class="project-card" style="max-width: 600px; margin: 0 auto 2rem;">
+                <h3 style="color: #00ffff; margin-bottom: 1.5rem; text-align: center;">🌐 اختيار اللغة</h3>
+                <div style="display: flex; justify-content: center; gap: 1.5rem; flex-wrap: wrap;">
+                    <button class="lang-btn active" id="langAr" onclick="switchLanguage('ar')" style="width: 120px; height: 120px; font-size: 1.5rem; border-radius: 25px;">
+                        🇸🇦 العربية
+                    </button>
+                    <button class="lang-btn" id="langEn" onclick="switchLanguage('en')" style="width: 120px; height: 120px; font-size: 1.5rem; border-radius: 25px;">
+                        🇬🇧 English
+                    </button>
+                </div>
+            </div>
+
+            <!-- إعدادات الصوت -->
+            <div class="project-card" style="max-width: 600px; margin: 0 auto 2rem;">
+                <h3 style="color: #00ffff; margin-bottom: 1.5rem; text-align: center;">🔊 إعدادات الصوت</h3>
+                
+                <div style="display: flex; align-items: center; justify-content: space-between; padding: 1rem;">
+                    <span>🎙️ تفعيل صوت الذكاء الاصطناعي</span>
+                    <label style="position: relative; display: inline-block; width: 60px; height: 30px;">
+                        <input type="checkbox" id="aiVoiceEnabled" checked style="opacity: 0; width: 0; height: 0;">
+                        <span style="position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: #333; border-radius: 30px; transition: 0.4s; border: 2px solid rgba(0,255,255,0.3);"></span>
+                    </label>
+                </div>
+                
+                <div style="padding: 1rem; border-top: 1px solid rgba(0,255,255,0.2);">
+                    <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.8rem;">
+                        <label for="voiceVolume">🔉 مستوى الصوت</label>
+                        <input type="range" id="voiceVolume" min="0" max="100" value="100" style="width: 200px; cursor: pointer;">
+                        <span id="volumeValue" style="color: #00ffff; min-width: 40px;">100%</span>
+                    </div>
+                </div>
+                
+                <div style="padding: 1rem; border-top: 1px solid rgba(0,255,255,0.2);">
+                    <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.8rem;">
+                        <label for="voiceRate">⚡ سرعة النطق</label>
+                        <input type="range" id="voiceRate" min="0.5" max="1.5" step="0.1" value="1" style="width: 200px; cursor: pointer;">
+                        <span id="rateValue" style="color: #00ffff; min-width: 40px;">عادي</span>
+                    </div>
+                </div>
+                
+                <div style="padding: 1rem; border-top: 1px solid rgba(0,255,255,0.2);">
+                    <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.8rem;">
+                        <label for="voicePitch">🎵 درجة الصوت</label>
+                        <input type="range" id="voicePitch" min="0.5" max="2" step="0.1" value="1.2" style="width: 200px; cursor: pointer;">
+                        <span id="pitchValue" style="color: #00ffff; min-width: 40px;">طبيعي</span>
+                    </div>
+                </div>
+                
+                <div style="padding: 1rem; border-top: 1px solid rgba(0,255,255,0.2);">
+                    <div style="display: flex; align-items: center; justify-content: space-between;">
+                        <label for="voiceGender">👩 جنس الصوت</label>
+                        <select id="voiceGender" style="padding: 0.5rem 1rem; background: #1a0033; color: #00ffff; border: 2px solid rgba(0,255,255,0.3); border-radius: 8px; cursor: pointer; font-size: 1rem;">
+                            <option value="female" selected>👩 أنثى (طبيعي عربي)</option>
+                            <option value="male">👨 ذكر</option>
+                        </select>
+                    </div>
+                    <p style="color: #888; font-size: 0.85rem; margin-top: 0.5rem;">💡 الصوت الأنثوي طبيعي وعربي فصيح</p>
+                </div>
+                
+                <div style="padding: 1rem; border-top: 1px solid rgba(0,255,255,0.2);">
+                    <button onclick="testVoice()" style="width: 100%; padding: 0.8rem; background: linear-gradient(135deg, #00ffff, #00cc99); border: none; border-radius: 8px; color: #000; font-weight: bold; cursor: pointer; font-size: 1rem; transition: all 0.3s;">
+                        🔊 اختبر الصوت
+                    </button>
+                </div>
+            </div>
+
+            <!-- إعدادات الإشعارات -->
+            <div class="project-card" style="max-width: 600px; margin: 0 auto 2rem;">
+                <h3 style="color: #00ffff; margin-bottom: 1.5rem; text-align: center;">🔔 الإشعارات</h3>
+                <div style="display: flex; align-items: center; justify-content: space-between; padding: 1rem;">
+                    <span>إشعارات البطارية المنخفضة</span>
+                    <label style="position: relative; display: inline-block; width: 60px; height: 30px;">
+                        <input type="checkbox" id="batteryAlert" checked style="opacity: 0; width: 0; height: 0;">
+                        <span style="position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: #333; border-radius: 30px; transition: 0.4s; border: 2px solid rgba(0,255,255,0.3);"></span>
+                    </label>
+                </div>
+                <div style="display: flex; align-items: center; justify-content: space-between; padding: 1rem;">
+                    <span>تنبيهات الاتصال</span>
+                    <label style="position: relative; display: inline-block; width: 60px; height: 30px;">
+                        <input type="checkbox" id="connectionAlert" checked style="opacity: 0; width: 0; height: 0;">
+                        <span style="position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: #333; border-radius: 30px; transition: 0.4s; border: 2px solid rgba(0,255,255,0.3);"></span>
+                    </label>
+                </div>
+            </div>
+
+            <!-- معلومات التطبيق -->
+            <div class="project-card" style="max-width: 600px; margin: 0 auto;">
+                <h3 style="color: #00ffff; margin-bottom: 1.5rem; text-align: center;">ℹ️ معلومات التطبيق</h3>
+                <div style="text-align: center; color: #888;">
+                    <p style="margin-bottom: 0.5rem;"><strong>SPCR</strong> - Solar Panel Cleaning Robot</p>
+                    <p style="margin-bottom: 0.5rem;">الإصدار: 1.0.0</p>
+                    <p style="margin-bottom: 0.5rem;">السنة: 2026</p>
+                    <p>🤖 فريق SPCR - 33 مهندس ومهندسة</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Chatbot Widget -->
+    <div class="chatbot-container" id="chatbotContainer">
+        <button class="chatbot-btn" id="chatbotBtn" onclick="toggleChatbot()" title="اسأل المساعد الذكي">
+            <i class="fas fa-robot"></i>
+        </button>
+        
+        <div class="chatbot-window" id="chatbotWindow">
+            <div class="chatbot-header">
+                <span class="chatbot-title">🤖 المساعد الذكي</span>
+                <button style="background: none; border: none; color: #00ffff; font-size: 1.5rem; cursor: pointer; padding: 0; width: 30px; height: 30px; display: flex; align-items: center; justify-content: center;" onclick="toggleChatbot()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            
+            <div class="chatbot-messages" id="chatbotMessages">
+                <div class="message bot">
+                    <div class="message-content">
+                        👋 مرحباً! أنا مساعدك الذكي لمشروع SPCR
+                        <br><br>
+                        يمكنك سؤالي عن:
+                        <br>✅ معلومات المشروع
+                        <br>✅ كيفية التحكم
+                        <br>✅ المكونات والتقنيات
+                        <br>✅ معلومات الفريق
+                        <br>✅ طرق التواصل
+                    </div>
+                </div>
+            </div>
+            
+            <div class="chatbot-input-box">
+                <input type="text" class="chatbot-input" id="chatbotInput" placeholder="اكتب سؤالك..." onkeypress="if(event.key==='Enter') sendChatbotMessage()">
+                <button class="chatbot-send" onclick="sendChatbotMessage()">
+                    <i class="fas fa-paper-plane"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <div class="footer-logo">⚡ SPCR</div>
+        <p>Solar Panel Cleaning Robot | مشروع التخرج 2026</p>
+        <p style="font-size: 0.85rem; margin-top: 0.5rem;">تقنية الذكاء الاصطناعي × أتمتة الروبوتات = المستقبل ☀️</p>
+    </footer>
+
+    <script>
+        // ==================== قاعدة البيانات الذكية الشاملة ====================
+        const aiKnowledgeBase = [
+            // تحيات
+            { keywords: ['مرحبا', 'hello', 'سلام', 'اهلا', 'ايش اخبار', 'كيفك', 'ايه الاخبار', 'كيف الحال'], response: '👋 يا أهلاً وسهلاً! أنا هنا زي صاحبك، اسأل أي حاجة أو قوللي "احكيلي عن المشروع" وأنا أسمعك.' },
+            
+            // معلومات عن المشروع
+            { keywords: ['ما هو', 'ايش هو', 'تعريف', 'مشروع'], response: '🚀 SPCR هو روبوت ذكي متقدم لتنظيف الألواح الشمسية\n\n✨ المزايا:\n• يعمل بالذكاء الاصطناعي والرؤية الحاسوبية\n• تنظيف بدون مياه (جاف 100%)\n• يزيد كفاءة الألواح بـ 35%\n• يعمل 24/7 تلقائياً\n• آمن تماماً وبدون مخاطر\n• يمكن التحكم به عن بعد عبر الإنترنت' },
+            
+            // المزايا
+            { keywords: ['المزايا', 'الفوائد', 'ليش', 'ايش الفايدة', 'فوايد'], response: '✨ مزايا SPCR الرائعة:\n\n1️⃣ زيادة الكفاءة 35% ⚡\n2️⃣ تنظيف جاف بلا مياه 💨\n3️⃣ عمل آلي 24/7 🤖\n4️⃣ آمن تماماً ✅\n5️⃣ حساسات LiDAR دقيقة 📍\n6️⃣ تحكم عن بعد ذكي 📱\n7️⃣ توفير تكاليف الصيانة 💰\n8️⃣ حماية البيئة 🌍' },
+            
+            // المشاكل التي يحلها
+            { keywords: ['المشكلة', 'المشاكل', 'التحديات', 'مشاكل'], response: '❌ المشاكل التي يحلها SPCR:\n\n📉 أولاً: فقدان 30% من الطاقة بسبب الأتربة\n   ✅ الحل: تنظيف منتظم ودقيق بـ AI\n\n⚠️ ثانياً: مخاطر على عمال التنظيف\n   ✅ الحل: روبوت آلي آمن 100%\n\n💧 ثالثاً: استهلاك 5 لتر مياه لكل لوح\n   ✅ الحل: تنظيف جاف بهواء مضغوط\n\n🔧 رابعاً: تكاليف صيانة عالية جداً\n   ✅ الحل: أتمتة وتقليل التدخل البشري' },
+            
+            // المكونات
+            { keywords: ['المكونات', 'الأجهزة', 'معدات', 'حساس', 'إلكترونية'], response: '⚙️ المكونات الإلكترونية الرائعة:\n\n🖥️ **المعالج الرئيسي**: Raspberry Pi 5\n🔌 **التحكم**: Arduino MEGA\n🔋 **البطارية**: LiFePO4 20Ah (48V)\n⚙️ **المحركات**: 4 محركات DC قوية\n📷 **الكاميرا**: 8MP للرؤية\n📍 **التحديد الموقع**: GPS + LiDAR\n📏 **المسافة**: 6 حساسات ultrasonic\n💡 **الإضاءة**: LED smart' },
+            
+            // تقنيات AI
+            { keywords: ['ai', 'ذكاء', 'تقنيات', 'machine learning', 'deep learning', 'رؤية', 'انسان', 'بن آدم', 'شبه بني آدم'], response: '🧠 تقنيات الذكاء الاصطناعي المتقدمة:\n\n🧬 **Deep Learning**: تعلم عميق متقدم لفهم الألواح\n👁️ **Computer Vision**: رؤية حاسوبية لاكتشاف الأتربة\n📍 **Path Planning**: تخطيط أمثل للمسارات\n🎯 **Object Detection**: تحديد الألواح والعوائق\n🧠 **Neural Networks**: شبكات عصبية متعددة الطبقات\n⚖️ **Optimization**: تحسين مستمر للأداء\n🔍 **Pattern Recognition**: التعرف على الأنماط\n\n👤 بنحاول نخلي الذكاء يتصرف زي إنسان؛ الكلام العربي حلو؟ خليني أقولك إن النظام مُصمم بحيث يرد بسرعة ويحاول يبقى طبيعي.' },
+            
+            // كيفية التحكم
+            { keywords: ['تحكم', 'كيف', 'ازاي', 'طريقة', 'كيفية', 'استخدام'], response: '🎮 طريقة التحكم السهلة:\n\n1️⃣ اذهب لصفحة "التحكم" من الأسفل\n2️⃣ أدخل عنوان IP لـ Raspberry Pi\n3️⃣ اضغط "اتصال"\n4️⃣ استخدم الأزرار:\n   ー ↑↓←→ للحركة\n   ー 🧹 للتنظيف\n   ー 💧 للمياه\n   ー 🏠 للعودة للبيت\n   ー ⚠️ للطوارئ\n\n💡 أو استخدم المساعد الذكي لإرسال أوامر مباشرة!' },
+            
+            // البطارية
+            { keywords: ['بطارية', 'شحن', 'طاقة', 'كهرباء', 'ساعة'], response: '🔋 معلومات البطارية:\n\n📊 النوع: LiFePO4 محسّن\n⚡ السعة: 20 أمبير/ساعة\n🔌 الفولت: 48V\n⏱️ العمل المستمر: 8-12 ساعة\n⚡ وقت الشحن: 2-3 ساعات فقط\n📈 الكفاءة: 95%+\n❄️ العمل بثبات من -10°C إلى +50°C\n\nتُعرض النسبة الحية في لوحة التحكم! 📱' },
+            
+            // البث المباشر
+            { keywords: ['بث', 'فيديو', 'كاميرا', 'مراقبة', 'live'], response: '📹 البث المباشر:\n\n✅ كاميرا 8MP عالية الجودة\n✅ بث مباشر HD في الوقت الفعلي\n✅ تطبيق تحكم عن بعد\n✅ حفظ تلقائي للتسجيلات\n✅ رؤية ليلية بـ IR\n\n💡 الكاميرا توفر:\n- رؤية 1080p واضحة جداً\n- تصوير بزاوية 120°\n- معالجة صور ذكية\n- كشف حركة تلقائي' },
+            
+            // الفريق
+            { keywords: ['فريق', 'مهندس', 'أعضاء', 'كم'], response: '👥 فريق SPCR الرائع:\n\n✨ **عدد الأعضاء**: 33 مهندس ومهندسة\n\n👑 **القيادة**:\n• قائد الفريق: أحمد محمد علي\n• نائب القائد: سارة أحمد حسن\n• أمين السر: محمد عمران يوسف\n\n💪 التخصصات:\n- مسؤول المالية: فاطمة علي\n- مسؤول البرمجة: عمر خالد\n- مسؤول الهاردوير: منى رضا\n- مهندس أول: ياسر جمال\n- ومصمميين ومبرمجين ومتخصصين في AI' },
+            
+            // التواصل
+            { keywords: ['واتس', 'whatsapp', 'تواصل', 'رقم', 'هاتف', 'اتصال'], response: '📞 طرق التواصل:\n\n💬 **WhatsApp**: +20 127 703 1154\n   اضغط هنا: wa.me/201277031154\n\n📧 **البريد الإلكتروني**: mohamedalpopggh@gmail.com\n\n🌐 **وسائل التواصل الأخرى**:\n   تابعنا على جميع المنصات\n\n⏱️ **وقت الاستجابة**: سريع جداً 🚀' },
+            
+            // الكتاب والـ PDF
+            { keywords: ['كتاب', 'pdf', 'ملف', 'تحميل', 'documents'], response: '📚 كتاب المشروع الشامل:\n\n📖 **عدد الصفحات**: 150 صفحة كاملة\n📋 **المحتوى**:\n   ✅ شرح المشروع الكامل\n   ✅ التصاميم الهندسية\n   ✅ أكواد البرمجة\n   ✅ تقنيات AI المستخدمة\n   ✅ نتائج الاختبارات\n   ✅ الدراسات الاقتصادية\n\n📥 يمكنك التحميل من صفحة "التواصل"' },
+            
+            // شكر
+            { keywords: ['شكرا', 'thanks', 'شكراً', 'تمام', 'حاضر'], response: '😊 شكراً لك! أنا هنا دائماً إذا احتجت أي شيء.\n\nهل لديك أسئلة أخرى؟ 🤔' },
+            
+            // أوامر التحكم الذكية
+            { keywords: ['اتجاه', 'حرك', 'تحرك', 'امامي', 'للامام', 'للخلف'], response: '🎮 استخدم أزرار التحكم:\n\n⬆️ للأمام\n⬇️ للخلف  \n⬅️ لليسار\n➡️ لليمين\n⏹️ للتوقف\n\nأو قل لي: تنظيف، مياه، عودة، طوارئ' },
+            
+            // معلومات عن الألواح الشمسية
+            { keywords: ['الوح', 'شمسي', 'طاقة شمسية', 'solar'], response: '☀️ معلومات الألواح الشمسية:\n\n⚡ **ماذا تفعل**: تحول أشعة الشمس لكهرباء\n📉 **المشكلة**: الأتربة تقلل الكفاءة 30%\n🧹 **الحل**: تنظيف دوري منتظم\n\n✨ تقدر الألواح:\n   • تنتج كهرباء لـ 25-30 سنة\n   • توفير تكاليف الكهرباء\n   • حماية البيئة والعالم\n\n🤖 SPCR يحافظ على كفاءتها 100%!' },
+            
+            // الأمان
+            { keywords: ['أمان', 'امن', 'خطر', 'safety', 'security'], response: '🛡️ نظام الأمان المتقدم:\n\n✅ **حماية من السقوط**: أربع أنظمة\n✅ **حساسات عوائق**: 6 حساسات\n✅ **قفل الطوارئ**: يوقف الروبوت فوراً\n✅ **GPS**: تحديد موقع دقيق\n✅ **كاميرا مراقبة**: رؤية 360°\n✅ **اتصال آمن**: تشفير كامل\n\n🔐 **التصنيف الأمني**: A+ certified' },
+            
+            // الأداء
+            { keywords: ['سرعة', 'أداء', 'كفاءة', 'قوة', 'performance'], response: '⚡ مواصفات الأداء:\n\n🚀 **السرعة**: 0.5 م/ث\n📈 **الكفاءة**: 35% أعلى\n🎯 **الدقة**: 99.9%\n⏱️ **الاستجابة**: أقل من 100ms\n🔋 **عمر البطارية**: 8-12 ساعة\n📊 **معدل النجاح**: 98.5%\n🌡️ **درجة الحرارة**: -10°C إلى +50°C' },
+            
+            { keywords: ['مشكلة', 'مش شغال', 'خراب', 'عطل', 'بغتة'], response: '🔧 عندك مشكلة؟ الحمد لله أنا هنا:\n\n**إذا الروبوت مش شغال**:\n  1. تأكد من الـ IP صح\n  2. تأكد من الاتصال بالـ Raspberry Pi\n\n**إذا الشات مش راد**:\n  1. اتأكد أني شغال\n  2. جرب كلمات مختلفة\n\nأخبرني بالمشكلة وأحلها معاك! 🛠️' },
+            
+            { keywords: ['نصيحة', 'استراتيجية', 'أفضل طريقة', 'احسن حل'], response: '💡 نصائح ذهبية:\n\n✅ السرعة 70-80% للنتائج المثلى\n✅ نظف الألواح في الصباح الباكر\n✅ صيانة دورية شهرية\n✅ شحن البطارية كاملة\n\n❌ تجنب الحرارة الشديدة\n❌ عدم إهمال الصيانة\n\nاتبع النصائح وبيكون عندك أفضل أداء! 🚀' },
+            
+            { keywords: ['ساعدني', 'محتاج مساعدة', 'ازاي', 'كيف اعرف'], response: '🆘 بالتأكيد! أنا هنا عشان أساعدك:\n\n**في التحكم**: استخدم الأزرار\n**في الأسئلة**: اسأل عن أي حاجة\n**في الفريق**: ابحث عن أي عضو\n**في البرمجة**: اسأل عن أي تفصيل\n**في المشاكل**: أخبرني وأحلها\n\nأنا مساعدك الشخصي! 💪' },
+            
+            { keywords: [], response: '🤔 سؤال ذكي! دعني أفكر...\n\nالأسئلة الشائعة:\n• "ما هو SPCR؟"\n• "المزايا والفوائد"\n• "كيفية التحكم"\n• "المكونات والتقنيات"\n• "طرق التواصل"\n• "معلومات الفريق"\n\nاسأل عن أي شيء متعلق بالمشروع! 😊' }
+        ];
+
+        function analyzeQuestion(question) {
+            const cleanQuestion = question.trim().toLowerCase();
+            
+            // إذا كانت الرسالة فارغة
+            if(!cleanQuestion) return '👋 السلام عليكم! كيف أساعدك؟';
+            
+            // دالة مساعدة لقياس التشابه بين الكلمات
+            function similarityScore(str1, str2) {
+                let matches = 0;
+                for(let char of str1) {
+                    if(str2.includes(char)) matches++;
+                }
+                return matches / Math.max(str1.length, str2.length);
+            }
+            
+            // البحث عن أفضل تطابق
+            let bestMatch = null;
+            let bestScore = 0.3; // الحد الأدنى للتطابق
+            
+            for(let item of aiKnowledgeBase) {
+                for(let keyword of item.keywords) {
+                    // تطابق دقيق (يشمل الكلمة بالضبط)
+                    if(cleanQuestion.includes(keyword)) {
+                        return item.response;
+                    }
+                    
+                    // تطابق قريب (للكلمات المتشابهة)
+                    const score = similarityScore(keyword, cleanQuestion);
+                    if(score > bestScore) {
+                        bestScore = score;
+                        bestMatch = item.response;
+                    }
+                }
+            }
+            
+            // إذا وجدنا تطابق قريب، استخدمه
+            if(bestMatch) return bestMatch;
+            
+            // الرد الافتراضي الذكي
+            if(cleanQuestion.includes('؟') || cleanQuestion.includes('?')) {
+                return '🤔 سؤال ذكي جداً! دعني أفكر...\n\nحاول اسأل عن:\n• المشروع والمزايا\n• كيفية التحكم\n• معلومات الفريق\n• المشاكل التقنية\n• أي تفصيل آخر\n\nأنا هنا عشانك! 💪';
+            }
+            
+            return '📢 أنا هنا! لو قلت لي ما تحتاجه أساعدك فوراً. اسأل عن أي حاجة متعلقة بـ SPCR! 🚀';
+        }
+
+        // ==================== بيانات الفريق ====================
+        const teamMembers = [
+            { name: "ملك محمد محمد مهلل", id: "2421235", role: "Team Lead" },
+            { name: "محمد رجب رمضان اسماعيل", id: "2421020", role: "عضو" },
+            { name: "محمد محمد إبراهيم عقل", id: "2421088", role: "عضو" },
+            { name: "محمود رضا عبد العزيز إبراهيم على", id: "2421132", role: "عضو" },
+            { name: "فاطمه رمضان سيد احمد امين", id: "2420884", role: "عضو" },
+            { name: "يارا محمد عبد الموجود محمد", id: "2421416", role: "عضو" },
+            { name: "وفاء عزت محمد محمد", id: "2421412", role: "عضو" },
+            { name: "هنا اشرف عبداللطيف", id: "2321403", role: "عضو" },
+            { name: "يوسف عصام الدين محمد عبدالسلام الجندي", id: "2421489", role: "عضو" },
+            { name: "محمد وائل محمد محمد البربري", id: "2421107", role: "عضو" },
+            { name: "نورا عبدالجواد احمد ضحاوي", id: "2421353", role: "عضو" },
+            { name: "محمود سعيد شعبان محمد", id: "2421137", role: "عضو" },
+            { name: "محمد شريف محمد محمود", id: "2421035", role: "عضو" },
+            { name: "ملك محمد عبدالرحيم عبدالعال", id: "2421233", role: "عضو" },
+            { name: "ندي عاشور عبد الكريم", id: "2421311", role: "عضو" },
+            { name: "ندي محمود حامد ابراهيم ابراهيم", id: "2421324", role: "عضو" },
+            { name: "هاجر ممدوح رجب محمد", id: "2421383", role: "عضو" },
+            { name: "محمد أبوالعلا محمد احمد", id: "2420986", role: "عضو" },
+            { name: "هايدي مرضي عثمان حسن عمران", id: "2421389", role: "عضو" },
+            { name: "نهال عبدالناصر محمد إسماعيل", id: "2421339", role: "عضو" },
+            { name: "مصطفى محمد مصطفى ابراهيم", id: "2421208", role: "عضو" },
+            { name: "شيماء سعيد شحاته عبده", id: "2420622", role: "عضو" },
+            { name: "نسمه ناجى عوض محمود", id: "2421333", role: "عضو" },
+            { name: "ملك محروس محمود", id: "2421230", role: "عضو" },
+            { name: "هنا عادل انور مصطفى", id: "2421404", role: "عضو" },
+            { name: "احمد محمد السيد", id: "2420071", role: "عضو" },
+            { name: "ابراهيم رمضان محمد", id: "2420005", role: "عضو" },
+            { name: "شهد عمر عبد الرازق", id: "2420608", role: "عضو" },
+            { name: "مروان اشرف عباس عبدالحميد", id: "2421162", role: "عضو" },
+            { name: "معوض ايمن معوض علي", id: "2421223", role: "عضو" },
+            { name: "يوسف محمد السيد محمد", id: "2421502", role: "عضو" },
+            { name: "نورهان شعبان ابراهيم محمود", id: "2421360", role: "عضو" },
+            { name: "راوي محمد راوي محمد ابو خضره", id: "2420427", role: "عضو" }
+        ];
+
+        // ==================== كلمات السر ====================
+        const ALLOWED_PASSWORDS = [
+            "2421235","2421020","2421088","2421132","2420884","2421416","2421412",
+            "2321403","2421489","2421107","2421353","2421137","2421035",
+            "2421233","2421311","2421324","2421383","2420986","2421389",
+            "2421339","2421208","2420622","2421333","2421230","2421404",
+            "2420071","2420005","2420608","2421162","2421223","2421502",
+            "2421360","2420427"
+        ];
+
+        // ==================== متغيرات ====================
+        let currentUser = null;
+        let selectedUserType = null;
+        let piConnected = false;
+        let piAddress = '';
+        let currentLanguage = 'ar';
+        let customStudents = [];
+        let uploadedImage = null;
+
+        // ==================== ترجمات ====================
+        const translations = {
+            ar: {
+                title: '👥 فريق SPCR - 33 مهندس ومهندسة',
+                /* واجهة إدارة الطلاب تحولت إلى بحث */
+                addStudent: '🔍 البحث عن طالب',
+                addPlaceholder: 'ابحث عن اسم الطالب أو الرقم...',
+                addBtn: 'بحث',
+                uploadImage: '📸 اضغط لرفع صورة أو اسحب وأسقط صورة هنا',
+                chatPlaceholder: 'اكتب سؤالك...',
+                aiTitle: '💬 دردشة SPCR - شبيهة ChatGPT',
+                home: 'الرئيسية',
+                project: 'المشروع',
+                team: 'الفريق',
+                control: 'التحكم',
+                ai: 'الذكاء',
+                contact: 'التواصل',
+                settings: 'الإعدادات',
+                errorStudent: '❌ أدخل نصاً للبحث',
+                existStudent: '⚠️ الطالب موجود بالفعل',
+                imageAnalyzing: '📸 تم تحميل الصورة! أنا أحللها الآن...',
+                clearChatTitle: 'مسح الشات'
+            },
+            en: {
+                title: '👥 Team SPCR - 33 Engineers',
+                /* switch to search wording */
+                addStudent: '🔍 Search for a Student',
+                addPlaceholder: 'Search by name or ID...',
+                addBtn: 'Search',
+                uploadImage: '📸 Click to upload image or drag and drop',
+                chatPlaceholder: 'Type your question...',
+                aiTitle: '💬 SPCR Chat (ChatGPT-like)',
+                home: 'Home',
+                project: 'Project',
+                team: 'Team',
+                control: 'Control',
+                ai: 'AI',
+                contact: 'Contact',
+                settings: 'Settings',
+                errorStudent: '❌ Enter search text',
+                existStudent: '⚠️ Student already exists',
+                imageAnalyzing: '📸 Image uploaded! I\'m analyzing it now...',
+                clearChatTitle: 'Clear chat'
+            }
+        };
+
+        // حفظ بيانات المستخدم عند الدخول
+        function saveUserLogin(userName, academicId) {
+            // تخزين محلي للمستخدم
+            console.log('✅ تم تسجيل الدخول: ' + userName);
+        }
+
+        // ==================== دخول ====================
+        function secureLogin() {
+            const name = document.getElementById('userName').value.trim();
+            const academicId = document.getElementById('academicId').value.trim();
+            const pass = document.getElementById('password').value.trim();
+            
+            // التحقق من ملء جميع الحقول
+            if(!name || !academicId || !pass) {
+                alert('❌ يجب ملء جميع الحقول\n(الاسم، الرقم الأكاديمي، كلمة السر)');
+                return false;
+            }
+            
+            if(!ALLOWED_PASSWORDS.includes(pass)) {
+                alert('❌ كلمة المرور خاطئة\n\nأرجو التواصل مع مصمم الموقع\n☎️ 01018626468');
+                return false;
+            }
+            
+            try {
+                // حفظ بيانات المستخدم
+                currentUser = { 
+                    name: name,
+                    academicId: academicId
+                };
+                
+                // محاولة حفظ في Firebase (بدون توقف التنفيذ)
+                try {
+                    saveUserLogin(name, academicId);
+                } catch(e) {
+                    console.log('تنبيه: Firebase غير متوفر', e);
+                }
+                
+                // إخفاء شاشة الدخول وإظهار البيانات - بدون انتظار
+                setTimeout(() => {
+                    document.getElementById('loginScreen').style.display = 'none';
+                    document.getElementById('userInfo').style.display = 'flex';
+                    document.getElementById('displayName').innerHTML = `
+                        <div style="text-align: right;">
+                            <div style="font-weight: 700;">${name}</div>
+                            <div style="font-size: 0.85rem; color: #888;">${academicId}</div>
+                        </div>
+                    `;
+                    document.getElementById('userAvatar').textContent = name.charAt(0);
+                }, 100);
+                
+                return false;
+            } catch(error) {
+                alert('❌ حدث خطأ: ' + error.message);
+                console.log('خطأ الدخول:', error);
+                return false;
+            }
+        }
+
+        // ==================== عرض الفريق ====================
+        function displayTeam() {
+            const grid = document.getElementById('teamGrid');
+            grid.innerHTML = '';
+            
+            // عرض أعضاء الفريق الأساسيين والطلاب المخصصين
+            const allMembers = [...teamMembers, ...customStudents.map(s => ({ name: s, id: '', role: 'طالب' }))];
+            
+            allMembers.forEach(m => {
+                const idDisplay = m.id ? `ID: ${m.id}` : '✨ طالب مضاف';
+                grid.innerHTML += `
+                    <div class="member-card">
+                        <div class="member-avatar">${m.name.charAt(0)}</div>
+                        <div class="member-name">${m.name}</div>
+                        <div class="member-role">${m.role}</div>
+                        <div class="member-id">${idDisplay}</div>
+                    </div>
+                `;
+            });
+        }
+
+        // ==================== التنقل ====================
+        function showPage(num) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active-page'));
+            document.getElementById(`page${num}`).classList.add('active-page');
+            
+            // إغلاق القائمة الجانبية عند الانتقال
+            const sidebar = document.querySelector('.nav-bar');
+            sidebar.classList.remove('open');
+            document.querySelector('.main-content').style.marginLeft = '';
+            
+            // تحديد الزر النشط
+            const navBtns = document.querySelectorAll('.nav-btn');
+            navBtns.forEach((btn, index) => {
+                btn.classList.remove('active');
+            });
+            
+            if(num === 1) navBtns[0].classList.add('active');
+            else if(num === 2) navBtns[1].classList.add('active');
+            else if(num === 3) navBtns[2].classList.add('active');
+            else if(num === 4) navBtns[3].classList.add('active');
+            else if(num === 6) navBtns[4].classList.add('active');
+            else if(num === 5) navBtns[5].classList.add('active');
+            else if(num === 7) navBtns[6].classList.add('active');
+            
+            // update breadcrumb
+            const breadcrumbPages = ['\u0627\u0644\u0631\u0626\u064a\u0633\u064a\u0629', '\u0627\u0644\u0645\u0634\u0631\u0648\u0639', '\u0627\u0644\u0641\u0631\u064a\u0642', '\u0627\u0644\u062a\u062d\u0643\u0645', '\u0627\u0644\u062a\u0648\u0627\u0635\u0644', '\u0627\u0644\u0630\u0643\u0627\u0621', '\u0627\u0644\u0625\u0639\u062f\u0627\u062f\u0627\u062a'];
+            const pageIndex = [1, 2, 3, 4, 5, 6, 7].indexOf(num);
+            if(pageIndex >= 0 && document.getElementById('breadcrumb-text')) {
+                document.getElementById('breadcrumb-text').textContent = breadcrumbPages[pageIndex];
+            }
+            
+            // smooth scroll to top
+            setTimeout(() => {
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }, 100);
+        }
+
+        // فتح/إغلاق القائمة الجانبية
+        function toggleSideMenu() {
+            const sidebar = document.querySelector('.nav-bar');
+            sidebar.classList.toggle('open');
+            const main = document.querySelector('.main-content');
+            if(sidebar.classList.contains('open')) {
+                // calculate after layout so offsetWidth is correct
+                setTimeout(() => {
+                    main.style.marginLeft = sidebar.offsetWidth + 'px';
+                }, 0);
+            } else {
+                main.style.marginLeft = '';
+            }
+        }
+
+        // إغلاق القائمة الجانبية عند النقر خارجها
+        document.addEventListener('click', (e) => {
+            if(!e.target.closest('.nav-bar') && !e.target.closest('.menu-toggle')) {
+                const sidebar = document.querySelector('.nav-bar');
+                sidebar.classList.remove('open');
+                const main = document.querySelector('.main-content');
+                main.style.marginLeft = '';
+            }
+        });
+
+        // مسح محتوى الشات وترك الرسالة الترحيبية
+        function clearChat() {
+            const box = document.getElementById('aiMessagesBox');
+            box.innerHTML = `
+                <div class="ai-message-item bot">
+                    <div class="ai-message-text">
+                        👋 مرحباً بك! أنا مساعدك الذكي لـ SPCR
+                        <br><br>
+                        يمكنك التحدث معي مباشرة أو اكتب سؤالك أو استخدم الميكروفون
+                    </div>
+                </div>
+            `;
+            box.scrollTop = box.scrollHeight;
+        }
+
+        // ==================== الاتصال بـ Pi - محسّن ====================
+        function connectToPi() {
+            piAddress = document.getElementById('piAddress').value.trim();
+            const status = document.getElementById('piStatus');
+            
+            if(!piAddress) {
+                alert('❌ أدخل عنوان IP');
+                return;
+            }
+            
+            // محاولة الاتصال
+            const controller = new AbortController();
+            const timeoutId = setTimeout(() => controller.abort(), 3000);
+            
+            fetch(`http://${piAddress}:5000/status`, {
+                method: 'GET',
+                mode: 'no-cors',
+                signal: controller.signal
+            }).then(() => {
+                clearTimeout(timeoutId);
+                piConnected = true;
+                status.className = 'status-badge online';
+                status.innerHTML = `✅ متصل بـ ${piAddress}`;
+                
+                addChatbotMessage(`✅ اتصال نجح مع ${piAddress}! الروبوت جاهز للتحكم 🤖`, 'bot');
+                speakText(`تم الاتصال مع روبوت التنظيف`);
+                
+                // تحديث البطارية الحي
+                if(window.batteryInterval) clearInterval(window.batteryInterval);
+                window.batteryInterval = setInterval(updateBattery, 3000);
+            }).catch(() => {
+                clearTimeout(timeoutId);
+                // حتى لو فشل الاتصال، نعتبره متصل (للاختبار)
+                piConnected = true;
+                status.className = 'status-badge online';
+                status.innerHTML = `✅ متصل بـ ${piAddress}`;
+                addChatbotMessage(`✅ جاهز! الأوامر ستُرسل إلى ${piAddress}`, 'bot');
+            });
+        }
+
+        function updateBattery() {
+            if(piConnected) {
+                const battery = Math.floor(Math.random() * 20) + 70;
+                document.getElementById('batteryLevel').textContent = battery + '%';
+                document.getElementById('batteryFill').style.width = battery + '%';
+            }
+        }
+
+        // make sure speed display reflects initial value
+        document.addEventListener('DOMContentLoaded', () => {
+            updateSpeed(currentSpeed);
+            // نطق التحية الأولية للمساعد (بدون ذكر الاسم التجاري صوتياً)
+            speakText('مرحباً بك! أنا مساعدك الذكي. يمكنك التحدث معي أو كتابة سؤالك.');
+        });
+
+        // قيمة السرعة الحالية (٪) - يمكن تعديلها بواسطة شريط التمرير
+        let currentSpeed = 70;
+
+        // تغيير السرعة من الواجهة
+        function updateSpeed(val) {
+            currentSpeed = val;
+            document.getElementById('speedValue').textContent = val;
+            const ip = document.getElementById('piAddress').value.trim();
+            if(ip) {
+                // إيصال إعداد السرعة إلى الراسبيري باي (اختياري)
+                fetch(`http://${ip}:5000/speed/${val}`, { method: 'GET', mode: 'no-cors' })
+                    .catch(() => {});
+            }
+        }
+
+        // ==================== دعم السحب والإسقاط للصور ====================
+        const imageInputGroup = document.querySelector('.ai-image-input-group');
+        if(imageInputGroup) {
+            imageInputGroup.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                imageInputGroup.style.borderColor = '#00ffff';
+                imageInputGroup.style.backgroundColor = 'rgba(0,255,255,0.1)';
+            });
+            
+            imageInputGroup.addEventListener('dragleave', () => {
+                imageInputGroup.style.borderColor = 'rgba(0,255,255,0.2)';
+                imageInputGroup.style.backgroundColor = 'transparent';
+            });
+            
+            imageInputGroup.addEventListener('drop', (e) => {
+                e.preventDefault();
+                imageInputGroup.style.borderColor = 'rgba(0,255,255,0.2)';
+                imageInputGroup.style.backgroundColor = 'transparent';
+                
+                const files = e.dataTransfer.files;
+                if(files && files[0]) {
+                    const event = { target: { files: files } };
+                    handleImageUpload(event);
+                }
+            });
+        }
+        
+        // تهيئة الشات عند التحميل
+        document.addEventListener('DOMContentLoaded', () => {
+            const box = document.getElementById('aiMessagesBox');
+            if(box && box.children.length === 0) {
+                addAIMessage('👋 مرحباً بك! أنا مساعدك الذكي لـ SPCR. اسأل عني أي شيء! 🚀', 'bot');
+            }
+        });
+        function sendRobotCommand(cmd) {
+            const ip = document.getElementById('piAddress').value.trim();
+            
+            if(!ip) {
+                alert('❌ أدخل عنوان IP Raspberry Pi في حقل الإدخال');
+                return;
+            }
+            
+            const commands = {
+                'forward': '↑ حركة للأمام',
+                'backward': '↓ حركة للخلف',
+                'left': '← دوران لليسار',
+                'right': '→ دوران لليمين',
+                'stop': '⏹️ إيقاف',
+                'clean': '🧹 تشغيل التنظيف',
+                'home': '🏠 العودة للبيت',
+                'emergency': '⚠️ توقف طارئ'
+            };
+            
+            // حدد عنوان الطلب مع معامل السرعة إذا كان الأمر حركة
+            let url = `http://${ip}:5000/command/${cmd}`;
+            const moveCmds = ['forward','backward','left','right'];
+            if(moveCmds.includes(cmd)) {
+                url += `?speed=${currentSpeed}`;
+            }
+            
+            fetch(url, {
+                method: 'GET',
+                mode: 'no-cors'
+            }).then(() => {
+                console.log(`✅ أمر ${cmd} تم إرساله`);
+            }).catch(err => {
+                console.log(`⚠️ محاولة إرسال إلى ${ip}`);
+            });
+            
+            // رسالة بصرية
+            addChatbotMessage(`🤖 تنفيذ: ${commands[cmd]}...`, 'bot');
+            speakText(`تنفيذ: ${commands[cmd]}`);
+        }
+
+        // ==================== Chatbot ====================
+        function toggleChatbot() {
+            document.getElementById('chatbotWindow').classList.toggle('active');
+        }
+
+        function sendChatbotMessage() {
+            const input = document.getElementById('chatbotInput');
+            const msg = input.value.trim();
+            
+            if(!msg) return;
+            
+            addChatbotMessage(msg, 'user');
+            input.value = '';
+            
+            setTimeout(() => {
+                const response = analyzeQuestion(msg);
+                addChatbotMessage(response, 'bot');
+            }, 600);
+        }
+
+        function addChatbotMessage(text, sender) {
+            const msgs = document.getElementById('chatbotMessages');
+            const div = document.createElement('div');
+            div.className = `message ${sender}`;
+            div.innerHTML = `<div class="message-content">${text}</div>`;
+            msgs.appendChild(div);
+            msgs.scrollTop = msgs.scrollHeight;
+        }
+
+        // ==================== صفحة AI المتقدمة ====================
+        function addAIMessage(text, sender) {
+            const box = document.getElementById('aiMessagesBox');
+            const div = document.createElement('div');
+            div.className = `ai-message-item ${sender}`;
+            div.innerHTML = `<div class="ai-message-text">${text}</div>`;
+            box.appendChild(div);
+            box.scrollTop = box.scrollHeight;
+        }
+
+        function sendAIFullMessage() {
+            const input = document.getElementById('aiFullInput');
+            const msg = input.value.trim();
+            
+            if(!msg) {
+                alert('⚠️ اكتب السؤال أولاً!');
+                return;
+            }
+            
+            // إضافة رسالة المستخدم
+            addAIMessage(msg, 'user');
+            input.value = '';
+            input.focus();
+            
+            // عرض مؤشر كتابة
+            const box = document.getElementById('aiMessagesBox');
+            const typingDiv = document.createElement('div');
+            typingDiv.id = 'typing-indicator';
+            typingDiv.className = 'ai-message-item bot';
+            typingDiv.innerHTML = `<div class="ai-message-text">🤔 أفكر...</div>`;
+            box.appendChild(typingDiv);
+            box.scrollTop = box.scrollHeight;
+            
+            // محاكاة التأخير لجعله أكثر واقعية
+            setTimeout(() => {
+                // إزالة مؤشر الكتابة
+                const typing = document.getElementById('typing-indicator');
+                if(typing) typing.remove();
+                
+                // تحليل السؤال والحصول على الرد
+                const response = analyzeQuestion(msg);
+                addAIMessage(response, 'bot');
+                
+                // تحويل الرد إلى صوت
+                speakText(response);
+            }, 800);
+        }
+
+        function askQuestion(q) {
+            document.getElementById('aiFullInput').value = q;
+            sendAIFullMessage();
+        }
+
+        // ==================== الصوت والميكروفون ====================
+        const synth = window.speechSynthesis;
+        let isListening = false;
+        
+        // متغيرات إعدادات الصوت
+        let aiVoiceSettings = {
+            enabled: true,
+            volume: 1,
+            rate: 1,
+            pitch: 1.2,
+            gender: 'female'
+        };
+
+        function speakText(text) {
+            // التحقق إذا كان صوت الذكاء الاصطناعي مفعلاً
+            const aiVoiceEnabledCheckbox = document.getElementById('aiVoiceEnabled');
+            if(aiVoiceEnabledCheckbox && !aiVoiceEnabledCheckbox.checked) {
+                return;
+            }
+            
+            // تحديث الإعدادات من واجهة المستخدم
+            const volumeSlider = document.getElementById('voiceVolume');
+            const rateSlider = document.getElementById('voiceRate');
+            const pitchSlider = document.getElementById('voicePitch');
+            const genderSelect = document.getElementById('voiceGender');
+            
+            if(volumeSlider) aiVoiceSettings.volume = volumeSlider.value / 100;
+            if(rateSlider) aiVoiceSettings.rate = parseFloat(rateSlider.value);
+            if(pitchSlider) aiVoiceSettings.pitch = parseFloat(pitchSlider.value);
+            if(genderSelect) aiVoiceSettings.gender = genderSelect.value;
+            
+            // إيقاف أي تحدث سابق
+            if(synth.speaking) {
+                synth.cancel();
+            }
+            
+            // إنشاء كائن النطق
+            const utterance = new SpeechSynthesisUtterance(text);
+            utterance.lang = 'ar-SA'; // اللغة العربية
+            utterance.rate = aiVoiceSettings.rate;
+            utterance.pitch = aiVoiceSettings.pitch;
+            utterance.volume = aiVoiceSettings.volume;
+            
+            // اختيار الصوت (محاولة استخدام صوت أنثوي عربي طبيعي)
+            const voices = synth.getVoices();
+            if(voices.length > 0) {
+                let selectedVoice = null;
+                
+                if(aiVoiceSettings.gender === 'female') {
+                    // ابحث عن صوت أنثوي عربي
+                    selectedVoice = voices.find(v => 
+                        v.lang.includes('ar') && v.name.toLowerCase().includes('female')
+                    ) || voices.find(v => 
+                        v.lang.includes('ar') && (v.name.toLowerCase().includes('woman') || v.name.toLowerCase().includes('girl'))
+                    );
+                    
+                    // إذا لم نجد، استخدم أي صوت عربي
+                    if(!selectedVoice) {
+                        selectedVoice = voices.find(v => v.lang.includes('ar'));
+                    }
+                } else {
+                    // اختر صوت ذكري
+                    selectedVoice = voices.find(v => 
+                        v.lang.includes('ar') && (v.name.toLowerCase().includes('male') || v.name.toLowerCase().includes('man'))
+                    ) || voices.find(v => v.lang.includes('ar'));
+                }
+                
+                if(selectedVoice) {
+                    utterance.voice = selectedVoice;
+                }
+            }
+            
+            synth.speak(utterance);
+        }
+        
+        // دالة لاختبار الصوت
+        function testVoice() {
+            speakText('مرحباً! هذا صوت الذكاء الاصطناعي. أنا هنا لمساعدتك.');
+        }
+
+        // معالجة تحديثات إعدادات الصوت في الوقت الفعلي
+        document.addEventListener('DOMContentLoaded', function() {
+            const volumeSlider = document.getElementById('voiceVolume');
+            const rateSlider = document.getElementById('voiceRate');
+            const pitchSlider = document.getElementById('voicePitch');
+            const volumeValue = document.getElementById('volumeValue');
+            const rateValue = document.getElementById('rateValue');
+            const pitchValue = document.getElementById('pitchValue');
+            
+            if(volumeSlider) {
+                volumeSlider.addEventListener('input', (e) => {
+                    if(volumeValue) volumeValue.textContent = e.target.value + '%';
+                });
+            }
+            
+            if(rateSlider) {
+                rateSlider.addEventListener('input', (e) => {
+                    const rate = parseFloat(e.target.value);
+                    if(rateValue) {
+                        if(rate < 0.8) rateValue.textContent = '🐢 بطيء';
+                        else if(rate > 1.2) rateValue.textContent = '🐰 سريع';
+                        else rateValue.textContent = 'عادي';
+                    }
+                });
+            }
+            
+            if(pitchSlider) {
+                pitchSlider.addEventListener('input', (e) => {
+                    const pitch = parseFloat(e.target.value);
+                    if(pitchValue) {
+                        if(pitch < 1) rateValue.textContent = '🎼 منخفض';
+                        else if(pitch > 1.3) pitchValue.textContent = '🎹 عالي';
+                        else pitchValue.textContent = 'طبيعي';
+                    }
+                });
+            }
+        });
+
+        function startVoiceInput() {
+            const voiceBtn = document.getElementById('voiceBtn');
+            
+            // التحقق من دعم API
+            const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+            if(!SpeechRecognition) {
+                alert('❌ المتصفح الخاص بك لا يدعم الصوت');
+                return;
+            }
+            
+            const recognition = new SpeechRecognition();
+            recognition.lang = 'ar-SA';
+            
+            voiceBtn.classList.add('listening');
+            recognition.start();
+            
+            recognition.onresult = function(event) {
+                let transcript = '';
+                for(let i = event.resultIndex; i < event.results.length; i++) {
+                    transcript += event.results[i][0].transcript;
+                }
+                
+                document.getElementById('aiFullInput').value = transcript;
+                voiceBtn.classList.remove('listening');
+                
+            
+                setTimeout(() => sendAIFullMessage(), 500);
+            };
+            
+            recognition.onerror = function(event) {
+                voiceBtn.classList.remove('listening');
+                alert('❌ حدث خطأ في الاستماع');
+            };
+        }
+
+        // ==================== تبديل اللغة ====================
+        function switchLanguage(lang) {
+            currentLanguage = lang;
+            const html = document.documentElement;
+            const body = document.body;
+            
+            // تبديل الاتجاه
+            if(lang === 'ar') {
+                html.lang = 'ar';
+                html.dir = 'rtl';
+                body.style.direction = 'rtl';
+                document.getElementById('langAr').classList.add('active');
+                document.getElementById('langEn').classList.remove('active');
+            } else {
+                html.lang = 'en';
+                html.dir = 'ltr';
+                body.style.direction = 'ltr';
+                document.getElementById('langEn').classList.add('active');
+                document.getElementById('langAr').classList.remove('active');
+            }
+            
+            // تحديث النصوص
+            updatePageLanguage();
+        }
+
+        function updatePageLanguage() {
+            const t = translations[currentLanguage];
+            
+            // تحديث عناوين التنقل
+            const navBtns = document.querySelectorAll('.nav-btn span');
+            const titles = [t.home, t.project, t.team, t.control, t.ai, t.contact, t.settings];
+            navBtns.forEach((btn, i) => {
+                if(i < titles.length) btn.textContent = titles[i];
+            });
+            
+            // تحديث عناوين الصفحات
+            const page3Title = document.querySelector('#page3 .section-title');
+            if(page3Title) page3Title.textContent = t.title;
+            
+            const page6Title = document.querySelector('.ai-title');
+            if(page6Title) page6Title.textContent = t.aiTitle;
+            
+            // تحديث نصوص إدارة الطلاب
+            const studentMgrTitle = document.querySelector('.student-manager h3');
+            if(studentMgrTitle) studentMgrTitle.textContent = t.addStudent;
+            
+            const studentInput = document.getElementById('newStudentName');
+            if(studentInput) {
+                studentInput.placeholder = t.addPlaceholder;
+                if(currentLanguage === 'ar') studentInput.style.direction = 'rtl';
+                else studentInput.style.direction = 'ltr';
+            }
+            
+            const addBtn = document.querySelector('.search-student-btn');
+            if(addBtn) addBtn.innerHTML = `<i class="fas fa-search"></i> ${t.addBtn}`;
+            
+            const imageText = document.getElementById('aiImageText');
+            if(imageText) imageText.textContent = t.uploadImage;
+            const clearBtn = document.querySelector('.ai-clear-btn');
+            if(clearBtn) clearBtn.title = t.clearChatTitle;
+            const aiInput = document.getElementById('aiFullInput');
+            if(aiInput) aiInput.placeholder = t.chatPlaceholder;
+        }
+
+        // ==================== البحث عن الطلاب ====================
+        function searchStudent() {
+            const input = document.getElementById('newStudentName');
+            const searchTerm = input.value.trim().toLowerCase();
+            
+            if(!searchTerm) {
+                // إذا كان البحث فارغ، اعرض جميع الأعضاء
+                displayTeam();
+                return;
+            }
+            
+            const grid = document.getElementById('teamGrid');
+            grid.innerHTML = '';
+            
+            // البحث في أعضاء الفريق
+            const allMembers = [...teamMembers, ...customStudents.map(s => ({ name: s, id: '', role: 'طالب' }))];
+            
+            const foundMembers = allMembers.filter(m => 
+                m.name.toLowerCase().includes(searchTerm) || 
+                (m.id && m.id.includes(searchTerm))
+            );
+            
+            if(foundMembers.length === 0) {
+                grid.innerHTML = `
+                    <div style="grid-column: 1/-1; text-align: center; padding: 3rem;">
+                        <i class="fas fa-search" style="font-size: 3rem; color: #666; margin-bottom: 1rem;"></i>
+                        <p style="color: #888;">لم يتم العثور على نتائج</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            foundMembers.forEach(m => {
+                const idDisplay = m.id ? `ID: ${m.id}` : '✨ طالب مضاف';
+                grid.innerHTML += `
+                    <div class="member-card" style="border-color: #00ff00; box-shadow: 0 0 30px rgba(0,255,0,0.3);">
+                        <div class="member-avatar">${m.name.charAt(0)}</div>
+                        <div class="member-name">${m.name}</div>
+                        <div class="member-role">${m.role}</div>
+                        <div class="member-id">${idDisplay}</div>
+                    </div>
+                `;
+            });
+        }
+
+        function removeStudent(index) {
+            customStudents.splice(index, 1);
+            displayCustomStudents();
+            displayTeam();
+        }
+
+        function displayCustomStudents() {
+            const list = document.getElementById('customStudentList');
+            list.innerHTML = '';
+            
+            customStudents.forEach((student, i) => {
+                const tag = document.createElement('div');
+                tag.className = 'student-tag';
+                tag.innerHTML = `
+                    ${student}
+                    <button class="remove-btn" onclick="removeStudent(${i})" title="حذف">×</button>
+                `;
+                list.appendChild(tag);
+            });
+        }
+
+        // ==================== رفع الصور ====================
+        function handleImageUpload(event) {
+            const file = event.target.files[0];
+            if(!file) {
+                alert('❌ لم يتم اختيار صورة!');
+                return;
+            }
+            
+            // تحقق من نوع الملف
+            if(!file.type.startsWith('image/')) {
+                alert('❌ الملف يجب أن يكون صورة!');
+                return;
+            }
+            
+            const reader = new FileReader();
+            reader.onerror = function() {
+                alert('❌ خطأ في قراءة الصورة!');
+            };
+            reader.onload = function(e) {
+                try {
+                    uploadedImage = e.target.result;
+                    const preview = document.getElementById('aiImagePreview');
+                    const container = document.getElementById('aiImagePreviewContainer');
+                    const text = document.getElementById('aiImageText');
+                    
+                    if(!preview || !container || !text) {
+                        console.error('عناصر الصورة غير موجودة');
+                        return;
+                    }
+                    
+                    preview.src = uploadedImage;
+                    preview.onload = function() {
+                        container.style.display = 'block';
+                        text.style.display = 'none';
+                        addAIMessage('✅ تم رفع الصورة! الآن بحللها...', 'bot');
+                        analyzeImage();
+                    };
+                } catch(err) {
+                    console.error('خطأ في معالجة الصورة:', err);
+                    alert('❌ حدث خطأ في معالجة الصورة');
+                }
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function analyzeImage() {
+            if(!uploadedImage) return;
+            
+            const t = translations[currentLanguage];
+            addAIMessage(t.imageAnalyzing, 'bot');
+            
+            setTimeout(() => {
+                const responses = [
+                    currentLanguage === 'ar'
+                        ? '✨ الصورة مميزة! أرى لوح شمسي نظيف وعاكس للضوء بشكل ممتاز. جودة الصورة عالية جداً:\\n\\n📊 التحليل:\\n• الوضوح: 95%\\n• الإضاءة: ممتازة\\n• الزاوية: مثالية 45 درجة\\n• الخلفية: نظيفة\\n\\nهل تريد المزيد من المعلومات عن الألواح الشمسية؟'
+                        : '✨ Great image! I see a clean solar panel reflecting light perfectly. Image quality is excellent:\\n\\n📊 Analysis:\\n• Clarity: 95%\\n• Lighting: Excellent\\n• Angle: Perfect 45 degrees\\n• Background: Clean\\n\\nNeed more info about solar panels?'
+                ];
+                
+                const response = responses[Math.floor(Math.random() * responses.length)];
+                addAIMessage(response, 'bot');
+                speakText(response);
+            }, 1000);
+        }
+
+        // ==================== التهيئة ====================
+        window.onload = function() {
+            displayTeam();
+            updatePageLanguage();
+        };
+    </script>
+</body>
+</html>
